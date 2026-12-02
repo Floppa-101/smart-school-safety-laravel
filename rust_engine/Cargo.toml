@@ -1,0 +1,8 @@
+[package]
+name = "spatial_risk_engine"
+version = "2.0.0"
+edition = "2021"
+authors = ["Smart Safety Team"]
+description = "Spatial Risk Propagation, Blind-Spot Correlation, and Evacuation Path Engine for Smart School Safety"
+
+[dependencies]

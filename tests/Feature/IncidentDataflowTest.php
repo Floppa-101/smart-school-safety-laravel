@@ -1,0 +1,117 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Incident;
+use App\Models\IncidentLocation;
+use App\Models\Notification;
+use App\Models\User;
+use App\Services\IncidentDataflowService;
+use Database\Seeders\SafetySystemSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class IncidentDataflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SafetySystemSeeder::class);
+    }
+
+    public function test_empty_states_render_before_any_incident(): void
+    {
+        $student = User::where('username', 'student_warayut')->firstOrFail();
+
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('id="normal-status-banner"', false)
+            ->assertSee('id="btn-report-incident"', false)
+            ->assertSee('id="modal-report-incident"', false);
+
+        $this->actingAs($student)
+            ->get('/notifications')
+            ->assertOk()
+            ->assertSee('id="notifications-empty"', false)
+            ->assertDontSee('id="notifications-list"', false);
+
+        $this->actingAs($student)
+            ->get('/reports')
+            ->assertOk()
+            ->assertSee('id="reports-empty-state"', false);
+    }
+
+    public function test_incident_dataflow_creates_zones_broadcasts_and_clusters(): void
+    {
+        $student = User::where('username', 'student_warayut')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
+
+        // 1. Report incident via web form
+        $this->actingAs($student)
+            ->post('/report-incident', [
+                'incident_type' => 'fire',
+                'severity' => 'emergency',
+                'location_code' => '123',
+                'description' => 'พบควันไฟหนาแน่นบริเวณชั้น 2',
+            ])
+            ->assertRedirect();
+
+        $incident = Incident::query()->firstOrFail();
+        $this->assertSame('active', $incident->status);
+        $this->assertSame(1, (int) $incident->report_count);
+        $this->assertGreaterThan(0, IncidentLocation::where('incident_id', $incident->incident_id)->count());
+        $this->assertGreaterThan(0, Notification::where('incident_id', $incident->incident_id)->count());
+
+        // 2. Dashboard and Reports show active incident
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('id="active-emergency-alert"', false)
+            ->assertSee('พบควันไฟหนาแน่นบริเวณชั้น 2');
+
+        $this->actingAs($admin)
+            ->get('/incidents')
+            ->assertOk()
+            ->assertSee('id="current-active-incident"', false)
+            ->assertSee($incident->incident_code);
+
+        // 3. Duplicate report within 5 minutes clusters instead of creating second incident
+        $service = app(IncidentDataflowService::class);
+        $clusteredId = $service->createIncident([
+            'incident_type' => 'fire',
+            'severity' => 'emergency',
+            'building_id' => (int) $incident->building_id,
+            'floor_id' => (int) $incident->floor_id,
+            'room_id' => (int) $incident->room_id,
+            'specific_location' => $incident->specific_location,
+            'description' => 'รายงานซ้ำ',
+        ], (int) $student->user_id);
+
+        $this->assertSame((int) $incident->incident_id, $clusteredId);
+        $this->assertTrue($service->lastCreatedWasClustered);
+        $this->assertSame(2, (int) $incident->fresh()->report_count);
+
+        // 4. Status transitions contained -> resolved
+        $this->actingAs($admin)
+            ->post('/incidents/status', [
+                'incident_id' => $incident->incident_id,
+                'status' => 'contained',
+            ])
+            ->assertRedirect();
+        $this->assertSame('contained', $incident->fresh()->status);
+
+        $this->actingAs($admin)
+            ->post('/incidents/status', [
+                'incident_id' => $incident->incident_id,
+                'status' => 'resolved',
+            ])
+            ->assertRedirect();
+
+        $resolved = $incident->fresh();
+        $this->assertSame('resolved', $resolved->status);
+        $this->assertNotNull($resolved->resolved_at);
+    }
+}
