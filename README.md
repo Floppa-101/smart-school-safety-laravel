@@ -88,13 +88,14 @@ All seeded accounts use password: `password123` (retained in database):
 
 | Username | Role | Description |
 | :--- | :--- | :--- |
-| `superadmin` | `super_admin` | Full system governance |
-| `admin` | `admin` | Incident dispatch & building/user management |
-| `staff01` | `staff` | Rescue monitoring & SOS responder |
-| `teacher_danai` | `user` | Teacher check-in & SOS |
-| `student_warayut` | `user` | Student check-in & SOS |
-| `student_thanaphat` | `user` | Student check-in & SOS |
-| `student_sorawit` | `user` | Student check-in & SOS |
+| `super_admin1` | `super_admin` | Full system governance |
+| `admin1` | `admin` | Incident dispatch & building/user management |
+| `staff1` | `staff` | Rescue monitoring & SOS responder |
+| `teacher1` | `user` | Teacher check-in & SOS |
+| `student1` | `user` | Student check-in & SOS |
+| `student2` | `user` | Student check-in & SOS |
+| `student3` | `user` | Student check-in & SOS |
+| `student4` | `user` | Student check-in & SOS |
 
 ---
 

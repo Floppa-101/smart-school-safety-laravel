@@ -53,14 +53,14 @@ class SafetySystemSeeder extends Seeder
 
         $passwordHash = Hash::make('password123');
         $users = [
-            [1, 'superadmin', 'ผู้ดูแลระบบสูงสุด (Super Admin)', 1, 'ศูนย์เทคโนโลยีสารสนเทศ', '081-111-0001', '@superadmin'],
-            [2, 'admin', 'อาจารย์ผู้ดูแลความปลอดภัย (Admin)', 2, 'กลุ่มงานกิจการนักเรียน', '081-111-0002', '@admin_safety'],
-            [3, 'staff01', 'เจ้าหน้าที่กู้ภัย/พยาบาล (Staff Somchai)', 3, 'หน่วยปฐมพยาบาลและกู้ภัย', '081-111-0003', '@staff_somchai'],
-            [4, 'teacher_danai', 'ครูดนัย รักษ์เรียน (Teacher)', 4, 'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี', '081-111-0004', '@danai_sci'],
-            [5, 'student_tananya', 'นางสาวธนัญญา สมหวัง (Student)', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0005', '@tananya_s'],
-            [6, 'student_warayut', 'นายวรายุทธ อุทกภาชน์ (Student)', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0006', '@warayut_u'],
-            [7, 'student_thanaphat', 'นายธนภัทร ทองเฟื่อง (Student)', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0007', '@thanaphat_t'],
-            [8, 'student_sorawit', 'นายสรวิชญ์ ธาราอิสระ (Student)', 4, 'นักเรียน ชั้น ม.5/2', '081-111-0008', '@sorawit_th'],
+            [1, 'super_admin1', 'super_admin1', 1, 'ศูนย์เทคโนโลยีสารสนเทศ', '081-111-0001', '@super_admin1'],
+            [2, 'admin1', 'admin1', 2, 'กลุ่มงานกิจการนักเรียน', '081-111-0002', '@admin1'],
+            [3, 'staff1', 'staff1', 3, 'หน่วยปฐมพยาบาลและกู้ภัย', '081-111-0003', '@staff1'],
+            [4, 'teacher1', 'teacher1', 4, 'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี', '081-111-0004', '@teacher1'],
+            [5, 'student1', 'student1', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0005', '@student1'],
+            [6, 'student2', 'student2', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0006', '@student2'],
+            [7, 'student3', 'student3', 4, 'นักเรียน ชั้น ม.5/1', '081-111-0007', '@student3'],
+            [8, 'student4', 'student4', 4, 'นักเรียน ชั้น ม.5/2', '081-111-0008', '@student4'],
         ];
         foreach ($users as [$id, $uname, $fname, $rid, $dept, $phone, $line]) {
             DB::table('users')->insertOrIgnore([

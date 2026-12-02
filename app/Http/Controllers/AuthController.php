@@ -16,7 +16,7 @@ class AuthController extends Controller
     public const QUICK_LOGIN_ROLES = [
         'super_admin' => [
             'role_id' => 1,
-            'username' => 'superadmin',
+            'username' => 'super_admin1',
             'title' => 'super_admin',
             'thai' => 'ผู้ดูแลระบบสูงสุด',
             'desc' => 'จัดการระบบทั้งหมด ผู้ใช้ สิทธิ์ อาคาร และเหตุฉุกเฉิน',
@@ -24,7 +24,7 @@ class AuthController extends Controller
         ],
         'admin' => [
             'role_id' => 2,
-            'username' => 'admin',
+            'username' => 'admin1',
             'title' => 'admin',
             'thai' => 'ผู้ดูแลความปลอดภัย',
             'desc' => 'ประกาศเหตุฉุกเฉิน จัดการอาคาร ห้อง และผู้ใช้งาน',
@@ -32,7 +32,7 @@ class AuthController extends Controller
         ],
         'staff' => [
             'role_id' => 3,
-            'username' => 'staff01',
+            'username' => 'staff1',
             'title' => 'staff',
             'thai' => 'เจ้าหน้าที่กู้ภัย / พยาบาล',
             'desc' => 'ติดตาม Rescue Monitor ดูตำแหน่งผู้ประสบเหตุ และเซนเซอร์',
@@ -40,7 +40,7 @@ class AuthController extends Controller
         ],
         'teacher' => [
             'role_id' => 4,
-            'username' => 'teacher_danai',
+            'username' => 'teacher1',
             'title' => 'teacher',
             'thai' => 'ครู / บุคลากร',
             'desc' => 'รับแจ้งเตือน ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
@@ -48,7 +48,7 @@ class AuthController extends Controller
         ],
         'student' => [
             'role_id' => 4,
-            'username' => 'student_tananya',
+            'username' => 'student1',
             'title' => 'student',
             'thai' => 'นักเรียน',
             'desc' => 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันความปลอดภัย และ SOS',
@@ -82,7 +82,7 @@ class AuthController extends Controller
         $isGoogleSso = $request->input('google_sso') === '1';
 
         if ($isGoogleSso) {
-            $user = User::query()->where('username', 'student_warayut')->where('status', 'active')->first();
+            $user = User::query()->where('username', 'student2')->where('status', 'active')->first();
             if ($user && Hash::check('password123', $user->password_hash)) {
                 Auth::login($user);
                 $request->session()->regenerate();

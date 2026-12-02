@@ -70,8 +70,8 @@ class SensorDataflowTest extends TestCase
 
     public function test_manual_sensor_status_enforces_rbac_and_csrf(): void
     {
-        $student = User::where('username', 'student_tananya')->firstOrFail();
-        $staff = User::where('username', 'staff01')->firstOrFail();
+        $student = User::where('username', 'student1')->firstOrFail();
+        $staff = User::where('username', 'staff1')->firstOrFail();
 
         // Student forbidden
         $this->actingAs($student)->postJson('/api/sensor', [
@@ -94,7 +94,7 @@ class SensorDataflowTest extends TestCase
             'device_status' => 'fault',
         ])->assertStatus(403); // /buildings/* is admin/super_admin only
 
-        $admin = User::where('username', 'admin')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
         $this->actingAs($admin)->post('/buildings/sensors', [
             'room_id' => 14,
             'device_status' => 'fault',

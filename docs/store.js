@@ -1,13 +1,13 @@
 (function (globalScope) {
     'use strict';
 
-    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v1';
-    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v1';
+    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v2';
+    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v2';
 
     const QUICK_LOGIN_ROLES = {
         super_admin: {
             role_id: 1,
-            username: 'superadmin',
+            username: 'super_admin1',
             title: 'super_admin',
             thai: 'ผู้ดูแลระบบสูงสุด',
             desc: 'จัดการระบบทั้งหมด ผู้ใช้ สิทธิ์ อาคาร และเหตุฉุกเฉิน',
@@ -15,7 +15,7 @@
         },
         admin: {
             role_id: 2,
-            username: 'admin',
+            username: 'admin1',
             title: 'admin',
             thai: 'ผู้ดูแลความปลอดภัย',
             desc: 'ประกาศเหตุฉุกเฉิน จัดการอาคาร ห้อง และผู้ใช้งาน',
@@ -23,7 +23,7 @@
         },
         staff: {
             role_id: 3,
-            username: 'staff01',
+            username: 'staff1',
             title: 'staff',
             thai: 'เจ้าหน้าที่กู้ภัย / พยาบาล',
             desc: 'ติดตาม Rescue Monitor ดูตำแหน่งผู้ประสบเหตุ และเซนเซอร์',
@@ -31,7 +31,7 @@
         },
         teacher: {
             role_id: 4,
-            username: 'teacher_danai',
+            username: 'teacher1',
             title: 'teacher',
             thai: 'ครู / บุคลากร',
             desc: 'รับแจ้งเตือน ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
@@ -39,7 +39,7 @@
         },
         student: {
             role_id: 4,
-            username: 'student_tananya',
+            username: 'student1',
             title: 'student',
             thai: 'นักเรียน',
             desc: 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันความปลอดภัย และ SOS',
@@ -130,14 +130,14 @@
                 4: [8, 9],
             },
             users: [
-                { user_id: 1, username: 'superadmin', full_name: 'ผู้ดูแลระบบสูงสุด (Super Admin)', role_id: 1, class_dept: 'ศูนย์เทคโนโลยีสารสนเทศ', phone: '081-111-0001', line_id: '@superadmin', status: 'active' },
-                { user_id: 2, username: 'admin', full_name: 'อาจารย์ผู้ดูแลความปลอดภัย (Admin)', role_id: 2, class_dept: 'กลุ่มงานกิจการนักเรียน', phone: '081-111-0002', line_id: '@admin_safety', status: 'active' },
-                { user_id: 3, username: 'staff01', full_name: 'เจ้าหน้าที่กู้ภัย/พยาบาล (Staff Somchai)', role_id: 3, class_dept: 'หน่วยปฐมพยาบาลและกู้ภัย', phone: '081-111-0003', line_id: '@staff_somchai', status: 'active' },
-                { user_id: 4, username: 'teacher_danai', full_name: 'ครูดนัย รักษ์เรียน (Teacher)', role_id: 4, class_dept: 'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี', phone: '081-111-0004', line_id: '@danai_sci', status: 'active' },
-                { user_id: 5, username: 'student_tananya', full_name: 'นางสาวธนัญญา สมหวัง (Student)', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0005', line_id: '@tananya_s', status: 'active' },
-                { user_id: 6, username: 'student_warayut', full_name: 'นายวรายุทธ อุทกภาชน์ (Student)', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0006', line_id: '@warayut_u', status: 'active' },
-                { user_id: 7, username: 'student_thanaphat', full_name: 'นายธนภัทร ทองเฟื่อง (Student)', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0007', line_id: '@thanaphat_t', status: 'active' },
-                { user_id: 8, username: 'student_sorawit', full_name: 'นายสรวิชญ์ ธาราอิสระ (Student)', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/2', phone: '081-111-0008', line_id: '@sorawit_th', status: 'active' },
+                { user_id: 1, username: 'super_admin1', full_name: 'super_admin1', role_id: 1, class_dept: 'ศูนย์เทคโนโลยีสารสนเทศ', phone: '081-111-0001', line_id: '@super_admin1', status: 'active' },
+                { user_id: 2, username: 'admin1', full_name: 'admin1', role_id: 2, class_dept: 'กลุ่มงานกิจการนักเรียน', phone: '081-111-0002', line_id: '@admin1', status: 'active' },
+                { user_id: 3, username: 'staff1', full_name: 'staff1', role_id: 3, class_dept: 'หน่วยปฐมพยาบาลและกู้ภัย', phone: '081-111-0003', line_id: '@staff1', status: 'active' },
+                { user_id: 4, username: 'teacher1', full_name: 'teacher1', role_id: 4, class_dept: 'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี', phone: '081-111-0004', line_id: '@teacher1', status: 'active' },
+                { user_id: 5, username: 'student1', full_name: 'student1', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0005', line_id: '@student1', status: 'active' },
+                { user_id: 6, username: 'student2', full_name: 'student2', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0006', line_id: '@student2', status: 'active' },
+                { user_id: 7, username: 'student3', full_name: 'student3', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/1', phone: '081-111-0007', line_id: '@student3', status: 'active' },
+                { user_id: 8, username: 'student4', full_name: 'student4', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/2', phone: '081-111-0008', line_id: '@student4', status: 'active' },
             ],
             buildings: [
                 { building_id: 1, building_name: 'อาคารเรียน 1 (ทวีธาภิเศก 3 ชั้น)', code: 'BLD-1', description: 'อาคารเรียนหลัก ประกอบด้วยห้องเรียน ห้องปฏิบัติการ และจุดรวมพล' },
@@ -196,6 +196,9 @@
     }
 
     function loadDb() {
+        const _s = getStorage();
+        _s.removeItem('ecims_schoolsafety_db_v1');
+        _s.removeItem('ecims_schoolsafety_session_v1');
         const storage = getStorage();
         const raw = storage.getItem(DB_STORAGE_KEY);
         if (!raw) {

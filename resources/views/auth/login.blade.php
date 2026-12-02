@@ -191,7 +191,7 @@
             @csrf
             <div style="margin-bottom: 0.65rem;">
                 <label for="username" style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">ชื่อบัญชีผู้ใช้ (Username)</label>
-                <input type="text" id="username" name="username" value="{{ old('username') }}" style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem;" placeholder="เช่น admin, staff01, student_tananya">
+                <input type="text" id="username" name="username" value="{{ old('username') }}" style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem;" placeholder="เช่น admin1, staff1, student1">
             </div>
             <div style="margin-bottom: 0.85rem;">
                 <label for="password" style="display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem;">รหัสผ่าน (Password)</label>

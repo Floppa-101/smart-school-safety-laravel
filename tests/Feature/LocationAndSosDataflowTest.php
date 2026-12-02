@@ -22,11 +22,11 @@ class LocationAndSosDataflowTest extends TestCase
 
     public function test_location_confirmation_sos_and_off_campus_metrics(): void
     {
-        $admin = User::where('username', 'admin')->firstOrFail();
-        $staff = User::where('username', 'staff01')->firstOrFail();
-        $tananya = User::where('username', 'student_tananya')->firstOrFail();
-        $warayut = User::where('username', 'student_warayut')->firstOrFail();
-        $thanaphat = User::where('username', 'student_thanaphat')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
+        $staff = User::where('username', 'staff1')->firstOrFail();
+        $tananya = User::where('username', 'student1')->firstOrFail();
+        $warayut = User::where('username', 'student2')->firstOrFail();
+        $thanaphat = User::where('username', 'student3')->firstOrFail();
 
         $incId = app(IncidentDataflowService::class)->createIncident([
             'incident_type' => 'fire',
@@ -62,7 +62,7 @@ class LocationAndSosDataflowTest extends TestCase
             ])
             ->assertRedirect();
 
-        // Responder (staff01) received SOS notification, regular student did NOT
+        // Responder (staff1) received SOS notification, regular student did NOT
         $this->assertTrue(
             Notification::where('user_id', $staff->user_id)
                 ->where('title', 'like', '%SOS%')

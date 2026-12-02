@@ -23,7 +23,7 @@ class IncidentDataflowTest extends TestCase
 
     public function test_empty_states_render_before_any_incident(): void
     {
-        $student = User::where('username', 'student_warayut')->firstOrFail();
+        $student = User::where('username', 'student2')->firstOrFail();
 
         $this->actingAs($student)
             ->get('/dashboard')
@@ -46,8 +46,8 @@ class IncidentDataflowTest extends TestCase
 
     public function test_incident_dataflow_creates_zones_broadcasts_and_clusters(): void
     {
-        $student = User::where('username', 'student_warayut')->firstOrFail();
-        $admin = User::where('username', 'admin')->firstOrFail();
+        $student = User::where('username', 'student2')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
 
         // 1. Report incident via web form
         $this->actingAs($student)

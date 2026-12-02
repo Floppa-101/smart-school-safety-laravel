@@ -21,10 +21,10 @@ class AuthRbacTest extends TestCase
 
     public function test_four_roles_authenticate_and_enforce_permissions(): void
     {
-        $super = User::where('username', 'superadmin')->firstOrFail();
-        $admin = User::where('username', 'admin')->firstOrFail();
-        $staff = User::where('username', 'staff01')->firstOrFail();
-        $student = User::where('username', 'student_tananya')->firstOrFail();
+        $super = User::where('username', 'super_admin1')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
+        $staff = User::where('username', 'staff1')->firstOrFail();
+        $student = User::where('username', 'student1')->firstOrFail();
 
         $this->assertTrue($super->hasRole('super_admin'));
         $this->assertTrue($super->hasPermission('manage_roles'));
@@ -67,9 +67,9 @@ class AuthRbacTest extends TestCase
             $res->assertStatus(401);
         }
 
-        User::where('username', 'student_tananya')->update(['status' => 'suspended']);
+        User::where('username', 'student1')->update(['status' => 'suspended']);
         $this->postJson('/api/auth?action=login', [
-            'username' => 'student_tananya',
+            'username' => 'student1',
             'password' => 'password123',
         ])->assertStatus(401);
 
@@ -78,9 +78,9 @@ class AuthRbacTest extends TestCase
 
     public function test_map_data_protects_student_location_privacy(): void
     {
-        $admin = User::where('username', 'admin')->firstOrFail();
-        $student = User::where('username', 'student_tananya')->firstOrFail();
-        $warayut = User::where('username', 'student_warayut')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
+        $student = User::where('username', 'student1')->firstOrFail();
+        $warayut = User::where('username', 'student2')->firstOrFail();
 
         $incId = app(IncidentDataflowService::class)->createIncident([
             'incident_type' => 'fire',
@@ -113,7 +113,7 @@ class AuthRbacTest extends TestCase
 
     public function test_admin_cannot_create_super_admin_or_suspend_self(): void
     {
-        $admin = User::where('username', 'admin')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
 
         $this->actingAs($admin)->post('/users', [
             'username' => 'rogue_super',
@@ -143,11 +143,11 @@ class AuthRbacTest extends TestCase
         $this->assertSame(8, User::count());
 
         $dummyNames = [
-            'super_admin' => 'ผู้ดูแลระบบสูงสุด (Super Admin)',
-            'admin' => 'อาจารย์ผู้ดูแลความปลอดภัย (Admin)',
-            'staff' => 'เจ้าหน้าที่กู้ภัย/พยาบาล (Staff Somchai)',
-            'teacher' => 'ครูดนัย รักษ์เรียน (Teacher)',
-            'student' => 'นางสาวธนัญญา สมหวัง (Student)',
+            'super_admin' => 'super_admin1',
+            'admin' => 'admin1',
+            'staff' => 'staff1',
+            'teacher' => 'teacher1',
+            'student' => 'student1',
         ];
 
         foreach ($dummyNames as $role => $dummyName) {
