@@ -88,7 +88,6 @@ All seeded accounts use password: `password123`
 | `admin` | `admin` | Incident dispatch & building/user management |
 | `staff01` | `staff` | Rescue monitoring & SOS responder |
 | `teacher_danai` | `user` | Teacher check-in & SOS |
-| `student_tananya` | `user` | Student check-in & SOS |
 | `student_warayut` | `user` | Student check-in & SOS |
 | `student_thanaphat` | `user` | Student check-in & SOS |
 | `student_sorawit` | `user` | Student check-in & SOS |
