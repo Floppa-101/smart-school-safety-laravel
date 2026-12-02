@@ -86,6 +86,28 @@ class User extends Authenticatable
         return in_array($permission, $this->permissionNames(), true);
     }
 
+    public function profileDisplayName(): string
+    {
+        $sessionRole = session('active_role_display');
+        $sessionUserId = session('active_role_user_id');
+        if (is_string($sessionRole) && $sessionRole !== '' && (int) $sessionUserId === (int) $this->user_id) {
+            return $sessionRole;
+        }
+
+        return (string) ($this->full_name ?: $this->roleName() ?: $this->username);
+    }
+
+    public function profileRoleLabel(): string
+    {
+        $sessionRole = session('active_role_display');
+        $sessionUserId = session('active_role_user_id');
+        if (is_string($sessionRole) && $sessionRole !== '' && (int) $sessionUserId === (int) $this->user_id) {
+            return $sessionRole;
+        }
+
+        return $this->roleName();
+    }
+
     public function toSafeArray(): array
     {
         return [
@@ -93,6 +115,7 @@ class User extends Authenticatable
             'username' => $this->username,
             'full_name' => $this->full_name,
             'class_dept' => $this->class_dept,
+            'display_name' => $this->profileDisplayName(),
             'role_id' => (int) $this->role_id,
             'role_name' => $this->roleName(),
             'permissions' => $this->permissionNames(),

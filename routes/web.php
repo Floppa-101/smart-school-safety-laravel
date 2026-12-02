@@ -25,6 +25,7 @@ Route::get('/', function () {
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login/role/{role}', [AuthController::class, 'quickLogin'])->name('login.role');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/sso/login', [AuthController::class, 'ssoRedirect'])->name('sso.login');
 Route::get('/sso-callback', [AuthController::class, 'ssoCallback'])->name('sso.callback');

@@ -2,7 +2,9 @@
 
 **ระบบอัจฉริยะเพื่อความปลอดภัยในสถานศึกษา (Emergency & Incident Management System)**
 
-Rewritten from the procedural PHP prototype into a layered **Laravel 13 + Rust** dataflow architecture with strict RBAC, student location privacy, ESP32 IoT watchdog correlation, and Dijkstra safe-path evacuation routing.
+Live Hosted Web App (GitHub Pages): [https://floppa-101.github.io/smart-school-safety-laravel/](https://floppa-101.github.io/smart-school-safety-laravel/)
+
+Rewritten from the procedural PHP prototype into a layered **Laravel 13 + Rust** dataflow architecture with one-click role sign-in, strict RBAC, student location privacy, ESP32 IoT watchdog correlation, and Dijkstra safe-path evacuation routing.
 
 ---
 
@@ -78,9 +80,11 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ---
 
-## Default Prototype Accounts
+## One-Click Role Sign-In & Default Accounts
 
-All seeded accounts use password: `password123`
+Active password enforcement is disabled on the login screen in favor of separate **"Sign in as ..."** one-click buttons for every role (`super_admin`, `admin`, `staff`, `teacher`, `student`). The underlying user-role database remains intact, and signing in via a role button displays the exact role name on the profile.
+
+All seeded accounts use password: `password123` (retained in database):
 
 | Username | Role | Description |
 | :--- | :--- | :--- |

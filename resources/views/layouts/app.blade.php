@@ -3,11 +3,11 @@
     $tpAppsPortalUrl = config('safety.tp_apps_portal_url');
     $activeIncident = app(\App\Services\IncidentDataflowService::class)->getActiveIncident();
     $hasActiveIncident = !empty($activeIncident);
-    $fullName = $currentUser ? $currentUser->full_name : 'ผู้ใช้งาน';
+    $fullName = $currentUser ? $currentUser->profileDisplayName() : 'ผู้ใช้งาน';
     $username = $currentUser ? $currentUser->username : 'user';
-    $roleName = $currentUser ? $currentUser->roleName() : 'ทั่วไป';
+    $roleName = $currentUser ? $currentUser->profileRoleLabel() : 'ทั่วไป';
     $classDept = $currentUser ? ($currentUser->class_dept ?? 'บุคลากร') : '';
-    $avatarInitial = mb_substr(trim($fullName), 0, 1, 'UTF-8') ?: 'U';
+    $avatarInitial = mb_strtoupper(mb_substr(trim($fullName), 0, 1, 'UTF-8') ?: 'U', 'UTF-8');
 
     $activeUserCount = 0;
     try {
@@ -168,7 +168,7 @@
     <div style="border-top: 1px solid #f1f5f9; margin: 4px 0;"></div>
     <a href="{{ route('logout') }}" role="menuitem" style="display: flex; align-items: center; gap: 0.6rem; padding: 10px 16px; color: #ef4444; text-decoration: none; font-size: 0.9rem; font-weight: 500;">
         <i class="pi pi-sign-out" aria-hidden="true"></i>
-        <span>ออกจากระบบ</span>
+        <span>สลับบทบาท / ออกจากระบบ</span>
     </a>
 </div>
 

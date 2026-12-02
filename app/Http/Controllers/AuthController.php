@@ -13,6 +13,49 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public const QUICK_LOGIN_ROLES = [
+        'super_admin' => [
+            'role_id' => 1,
+            'username' => 'superadmin',
+            'title' => 'super_admin',
+            'thai' => 'ผู้ดูแลระบบสูงสุด',
+            'desc' => 'จัดการระบบทั้งหมด ผู้ใช้ สิทธิ์ อาคาร และเหตุฉุกเฉิน',
+            'accent' => '#7c3aed',
+        ],
+        'admin' => [
+            'role_id' => 2,
+            'username' => 'admin',
+            'title' => 'admin',
+            'thai' => 'ผู้ดูแลความปลอดภัย',
+            'desc' => 'ประกาศเหตุฉุกเฉิน จัดการอาคาร ห้อง และผู้ใช้งาน',
+            'accent' => '#dc2626',
+        ],
+        'staff' => [
+            'role_id' => 3,
+            'username' => 'staff01',
+            'title' => 'staff',
+            'thai' => 'เจ้าหน้าที่กู้ภัย / พยาบาล',
+            'desc' => 'ติดตาม Rescue Monitor ดูตำแหน่งผู้ประสบเหตุ และเซนเซอร์',
+            'accent' => '#0284c7',
+        ],
+        'teacher' => [
+            'role_id' => 4,
+            'username' => 'teacher_danai',
+            'title' => 'teacher',
+            'thai' => 'ครู / บุคลากร',
+            'desc' => 'รับแจ้งเตือน ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
+            'accent' => '#d97706',
+        ],
+        'student' => [
+            'role_id' => 4,
+            'username' => 'student_tananya',
+            'title' => 'student',
+            'thai' => 'นักเรียน',
+            'desc' => 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันความปลอดภัย และ SOS',
+            'accent' => '#00a86b',
+        ],
+    ];
+
     public function __construct(
         protected TpAppsSsoService $sso
     ) {}
@@ -25,11 +68,16 @@ class AuthController extends Controller
 
         return view('auth.login', [
             'ssoUrl' => $this->sso->getSsoLoginUrl(),
+            'quickRoles' => self::QUICK_LOGIN_ROLES,
         ]);
     }
 
     public function login(Request $request)
     {
+        if ($request->filled('quick_role')) {
+            return $this->quickLogin($request, (string) $request->input('quick_role'));
+        }
+
         $isAjax = $request->ajax() || $request->expectsJson() || $request->boolean('ajax');
         $isGoogleSso = $request->input('google_sso') === '1';
 
@@ -92,11 +140,56 @@ class AuthController extends Controller
             : back()->withErrors(['auth' => $err])->withInput(['username' => $userIdInput]);
     }
 
+    public function quickLogin(Request $request, string $role)
+    {
+        $isAjax = $request->ajax() || $request->expectsJson() || $request->boolean('ajax');
+        $roleKey = trim($role);
+
+        if (!isset(self::QUICK_LOGIN_ROLES[$roleKey])) {
+            $err = 'ไม่พบบทบาทผู้ใช้งานที่เลือก';
+            return $isAjax
+                ? response()->json(['success' => false, 'error' => $err], 400)
+                : back()->withErrors(['auth' => $err]);
+        }
+
+        $meta = self::QUICK_LOGIN_ROLES[$roleKey];
+        $user = User::query()->where('username', $meta['username'])->where('status', 'active')->first()
+            ?? User::query()->where('role_id', $meta['role_id'])->where('status', 'active')->orderBy('user_id')->first()
+            ?? User::query()->where('role_id', $meta['role_id'])->orderBy('user_id')->first();
+
+        if (!$user) {
+            $err = 'ไม่พบบัญชีผู้ใช้สำหรับบทบาท ' . $roleKey . ' ในฐานข้อมูล';
+            return $isAjax
+                ? response()->json(['success' => false, 'error' => $err], 404)
+                : back()->withErrors(['auth' => $err]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        session([
+            'active_role_display' => $roleKey,
+            'active_role_user_id' => (int) $user->user_id,
+        ]);
+
+        ActivityLogger::log('USER_LOGIN', "เข้าสู่ระบบแบบคลิกเดียว ({$roleKey}) โดย: {$user->username}", (int) $user->user_id);
+
+        if ($isAjax) {
+            return response()->json([
+                'success' => true,
+                'redirect' => route('dashboard'),
+                'user' => $user->toSafeArray(),
+            ]);
+        }
+
+        return redirect()->route('dashboard');
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         if (Auth::check()) {
             ActivityLogger::log('USER_LOGOUT', 'ออกจากระบบ', (int) Auth::id());
         }
+        $request->session()->forget(['active_role_display', 'active_role_user_id']);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

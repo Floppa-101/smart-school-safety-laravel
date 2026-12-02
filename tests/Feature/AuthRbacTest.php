@@ -131,4 +131,42 @@ class AuthRbacTest extends TestCase
 
         $this->assertSame('active', $admin->fresh()->status);
     }
+
+    public function test_one_click_role_login_displays_exact_role_name_and_preserves_rbac(): void
+    {
+        $loginPage = $this->get('/login')->assertOk();
+        foreach (['super_admin', 'admin', 'staff', 'teacher', 'student'] as $role) {
+            $loginPage->assertSee('data-role-login="' . $role . '"', false);
+        }
+
+        // Existing database users & roles remain intact
+        $this->assertSame(8, User::count());
+
+        $dummyNames = [
+            'super_admin' => 'ผู้ดูแลระบบสูงสุด (Super Admin)',
+            'admin' => 'อาจารย์ผู้ดูแลความปลอดภัย (Admin)',
+            'staff' => 'เจ้าหน้าที่กู้ภัย/พยาบาล (Staff Somchai)',
+            'teacher' => 'ครูดนัย รักษ์เรียน (Teacher)',
+            'student' => 'นางสาวธนัญญา สมหวัง (Student)',
+        ];
+
+        foreach ($dummyNames as $role => $dummyName) {
+            $this->post('/login/role/' . $role)
+                ->assertRedirect('/dashboard');
+
+            $dash = $this->get('/dashboard')->assertOk();
+            $dash->assertSee($role);
+            $dash->assertDontSee($dummyName);
+
+            $this->post('/logout')->assertRedirect('/login');
+        }
+
+        // RBAC enforcement preserved per selected role
+        $this->post('/login/role/student')->assertRedirect('/dashboard');
+        $this->get('/incidents')->assertStatus(403);
+        $this->post('/logout');
+
+        $this->post('/login/role/admin')->assertRedirect('/dashboard');
+        $this->get('/incidents')->assertOk();
+    }
 }

@@ -5,7 +5,7 @@
     <div>
         <h2 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a;">ภาพรวมระบบความปลอดภัย</h2>
         <p style="margin: 0.2rem 0 0; color: #64748b; font-size: 0.85rem;">
-            ผู้ใช้งาน: <b style="color: #334155;">{{ $currentUser->full_name }}</b>
+            ผู้ใช้งาน: <b style="color: #334155;">{{ $currentUser->profileDisplayName() }}</b>
             @if (!empty($currentUser->class_dept))
                 <span style="color: #cbd5e1; margin: 0 4px;">•</span> {{ $currentUser->class_dept }}
             @endif
