@@ -61,8 +61,8 @@
             </div>
         </div>
         <div style="margin-bottom: 0.85rem;">
-            <label for="location_code" class="form-label">จุดเกิดเหตุ (รหัส 3 หลัก 111–145) <span style="color: #ef4444;">*</span></label>
-            <input type="text" id="location_code" name="location_code" class="form-control font-mono" required maxlength="3" pattern="1[1-4][1-5]" inputmode="numeric" placeholder="เช่น 123">
+            <label for="location_code" class="form-label">จุดเกิดเหตุ (หมายเลขห้อง 1–3) <span style="color: #ef4444;">*</span></label>
+            <input type="text" id="location_code" name="location_code" class="form-control font-mono" required maxlength="1" pattern="[1-3]" inputmode="numeric" placeholder="เช่น 1">
         </div>
         <div style="margin-bottom: 1.25rem;">
             <label for="description" class="form-label">คำสั่งการและข้อความแจ้งเตือน:</label>

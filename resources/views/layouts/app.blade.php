@@ -32,6 +32,7 @@
         $navItems[] = ['route' => 'users.index', 'url' => route('users.index'), 'label' => 'จัดการผู้ใช้และสิทธิ์', 'icon' => 'pi pi-users'];
     }
     $isAdminOrStaff = $currentUser && $currentUser->hasRole(['admin', 'super_admin', 'staff']);
+    $canResolveEmergency = $currentUser && $currentUser->hasRole(['admin', 'super_admin']);
 @endphp
 <!DOCTYPE html>
 <html lang="th">
@@ -133,15 +134,13 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-            @if ($hasActiveIncident)
-                <span class="p-tag p-tag-danger" style="font-size: 0.75rem; padding: 3px 8px; font-weight: 700; border-radius: 9999px; animation: beaconPulse 1.8s infinite;">
+            <span id="global-status-badge" class="p-tag {{ $hasActiveIncident ? 'p-tag-danger' : 'p-tag-secondary' }}" style="{{ $hasActiveIncident ? 'font-size: 0.75rem; padding: 3px 8px; font-weight: 700; border-radius: 9999px; animation: beaconPulse 1.8s infinite;' : 'font-size: 0.75rem; padding: 3px 8px; font-weight: 500; border-radius: 9999px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0;' }}">
+                @if ($hasActiveIncident)
                     <i class="pi pi-exclamation-triangle" style="font-size: 0.72rem; margin-right: 4px;"></i> มีเหตุฉุกเฉิน
-                </span>
-            @else
-                <span class="p-tag p-tag-secondary" style="font-size: 0.75rem; padding: 3px 8px; font-weight: 500; border-radius: 9999px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0;">
+                @else
                     <i class="pi pi-check" style="font-size: 0.72rem; color: #00a86b; margin-right: 4px;"></i> สภาวะปกติ
-                </span>
-            @endif
+                @endif
+            </span>
 
             <button type="button" id="safetyProfileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="safety-profile-popup" style="color: #00a86b; border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.65rem; min-height: 40px; border-radius: 8px; transition: background 0.15s;">
                 <div class="safety-avatar-badge" style="width: 1.8rem; height: 1.8rem; font-size: 0.82rem;">{{ $avatarInitial }}</div>
@@ -174,6 +173,39 @@
 
 <main id="main-content" tabindex="-1" class="tp-student-page-wrapper">
     <div class="safety-content-container">
+        <section id="global-live-emergency-bar" role="alert" aria-live="assertive" style="display: {{ $hasActiveIncident ? 'flex' : 'none' }}; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; background: #fef2f2; border: 2px solid #ef4444; border-left: 6px solid #dc2626; border-radius: 10px; padding: 0.85rem 1.1rem; margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);">
+            <div style="display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; flex: 1 1 320px;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span class="p-tag p-tag-danger" style="font-size: 0.72rem; font-weight: 700; animation: beaconPulse 1.8s infinite;">
+                        <i class="pi pi-exclamation-triangle" style="margin-right: 3px;"></i> EMERGENCY ALERT
+                    </span>
+                    <strong id="global-alert-title" style="color: #991b1b; font-size: 0.96rem;">
+                        {{ $hasActiveIncident ? \App\Services\IncidentDataflowService::getTypeThaiName($activeIncident['incident_type']) : 'แจ้งเตือนเหตุฉุกเฉิน' }}
+                    </strong>
+                </div>
+                <div id="global-alert-desc" style="font-size: 0.84rem; color: #7f1d1d;">
+                    {{ $hasActiveIncident ? ($activeIncident['description'] ?: 'สัญญาณฉุกเฉินทำงาน — ทุกห้องอยู่ในสถานะแจ้งเตือนสีแดง') : '' }}
+                </div>
+                <div id="global-live-room-pills" style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.15rem;">
+                    @foreach (['1', '2', '3'] as $rmCode)
+                        <span data-global-room="{{ $rmCode }}" class="font-mono" style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 3px 10px; border-radius: 9999px; font-size: 0.78rem; font-weight: 700; background: #dc2626; color: #ffffff; border: 1px solid #991b1b;">
+                            <i class="pi pi-bell" style="font-size: 0.7rem;"></i> ห้อง {{ $rmCode }}: ALERT
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ route('map') }}" class="btn btn-outline" style="min-height: 36px; padding: 0.4rem 0.85rem; font-size: 0.82rem; border-color: #ef4444; color: #991b1b; background: #ffffff;">
+                    <i class="pi pi-map"></i><span>ดูแผนผัง</span>
+                </a>
+                @if ($canResolveEmergency)
+                    <button type="button" id="btn-global-resolve-reset" onclick="resolveGlobalEmergency()" class="btn btn-primary" style="min-height: 36px; padding: 0.4rem 0.9rem; font-size: 0.82rem; font-weight: 700;">
+                        <i class="pi pi-check-circle"></i><span>ยุติเหตุ / รีเซ็ตเป็นปกติ</span>
+                    </button>
+                @endif
+            </div>
+        </section>
+
         @if (session('flash_success'))
             <div id="alert-success" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #00a86b; border-radius: 8px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem;" role="alert">
                 <div style="font-size: 0.95rem; font-weight: 600; color: #166534; display: flex; align-items: center; gap: 0.5rem;">
@@ -268,9 +300,9 @@
             <input type="hidden" id="modal_room_id" name="room_id" value="">
             <div style="margin-bottom: 0.85rem;">
                 <label for="modal_location_code" style="display: block; font-weight: 600; font-size: 0.88rem; color: #334155; margin-bottom: 0.35rem;">
-                    รหัสห้อง (Room Code 111–145) <span style="color: #ef4444;">*</span>
+                    หมายเลขห้อง (Room 1–3) <span style="color: #ef4444;">*</span>
                 </label>
-                <input type="text" id="modal_location_code" name="location_code" inputmode="numeric" maxlength="3" pattern="1[1-4][1-5]" required placeholder="เช่น 123" aria-describedby="modal_location_code_error" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 3);" class="form-control font-mono" style="font-size: 1.05rem; font-weight: 600; letter-spacing: 0.1em;">
+                <input type="text" id="modal_location_code" name="location_code" inputmode="numeric" maxlength="1" pattern="[1-3]" required placeholder="เช่น 1" aria-describedby="modal_location_code_error" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 1);" class="form-control font-mono" style="font-size: 1.05rem; font-weight: 600; letter-spacing: 0.1em;">
                 <div id="modal_location_code_error" role="alert" aria-live="polite" style="display: none; margin-top: 0.35rem; font-size: 0.8rem; font-weight: 600; color: #ef4444;"></div>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem;">
@@ -312,7 +344,7 @@ function openReportIncidentModal(prefillCode) {
     if (modal) {
         modal.style.display = 'flex';
         var codeInput = document.getElementById('modal_location_code');
-        if (codeInput && typeof prefillCode === 'string' && /^1[1-4][1-5]$/.test(prefillCode)) {
+        if (codeInput && typeof prefillCode === 'string' && /^[1-3]$/.test(prefillCode)) {
             codeInput.value = prefillCode;
         }
         var desc = document.getElementById('modal_description');
@@ -344,9 +376,9 @@ function validateSafetyRoomCodeInput(inputId, errorId, roomSelectId) {
         if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
         return true;
     }
-    if (!/^1[1-4][1-5]$/.test(val)) {
+    if (!/^[1-3]$/.test(val)) {
         if (errEl) {
-            errEl.textContent = 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลัก (111–145) หรือเลือกห้องจากรายการ';
+            errEl.textContent = 'หมายเลขห้องไม่ถูกต้อง กรุณากรอกหมายเลขห้อง 1–3 หรือเลือกห้องจากรายการ';
             errEl.style.display = 'block';
         }
         input.focus();
@@ -383,6 +415,111 @@ function validateSafetyRoomCodeInput(inputId, errorId, roomSelectId) {
             }
         });
     }
+
+    var hardwareStatusUrl = @json(route('api.hardware.status'));
+    var hardwareResetUrl = @json(route('api.hardware.reset'));
+    var globalCsrf = @json(csrf_token());
+    var lastStateSig = null;
+    var lastActive = @json($hasActiveIncident);
+
+    function renderGlobalStatus(data) {
+        var isActive = Boolean(data && data.active);
+        var badge = document.getElementById('global-status-badge');
+        if (badge) {
+            if (isActive) {
+                badge.className = 'p-tag p-tag-danger';
+                badge.style.cssText = 'font-size: 0.75rem; padding: 3px 8px; font-weight: 700; border-radius: 9999px; animation: beaconPulse 1.8s infinite;';
+                badge.innerHTML = '<i class="pi pi-exclamation-triangle" style="font-size: 0.72rem; margin-right: 4px;"></i> มีเหตุฉุกเฉิน';
+            } else {
+                badge.className = 'p-tag p-tag-secondary';
+                badge.style.cssText = 'font-size: 0.75rem; padding: 3px 8px; font-weight: 500; border-radius: 9999px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0;';
+                badge.innerHTML = '<i class="pi pi-check" style="font-size: 0.72rem; color: #00a86b; margin-right: 4px;"></i> สภาวะปกติ';
+            }
+        }
+
+        var bar = document.getElementById('global-live-emergency-bar');
+        if (bar) {
+            bar.style.display = isActive ? 'flex' : 'none';
+            if (isActive && data.incident) {
+                var descEl = document.getElementById('global-alert-desc');
+                if (descEl && data.incident.description) descEl.textContent = data.incident.description;
+            }
+            if (Array.isArray(data.rooms)) {
+                data.rooms.forEach(function(rm) {
+                    var pill = bar.querySelector('[data-global-room="' + rm.room_code + '"]');
+                    if (!pill) return;
+                    if (rm.zone_status === 'danger') {
+                        pill.style.background = '#dc2626';
+                        pill.style.color = '#ffffff';
+                        pill.style.borderColor = '#991b1b';
+                        pill.innerHTML = '<i class="pi pi-bell" style="font-size: 0.7rem;"></i> ห้อง ' + rm.room_code + ': ALERT';
+                    } else {
+                        pill.style.background = '#ecfdf5';
+                        pill.style.color = '#065f46';
+                        pill.style.borderColor = '#a7f3d0';
+                        pill.innerHTML = '<i class="pi pi-check" style="font-size: 0.7rem;"></i> ห้อง ' + rm.room_code + ': NORMAL';
+                    }
+                });
+            }
+        }
+    }
+
+    window.resolveGlobalEmergency = function() {
+        var btn = document.getElementById('btn-global-resolve-reset');
+        if (btn) btn.disabled = true;
+        fetch(hardwareResetUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': globalCsrf,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ csrf_token: globalCsrf })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (res && res.status === 'success') {
+                lastActive = false;
+                renderGlobalStatus({ active: false, rooms: res.rooms || [] });
+                if (typeof window.refreshSafetyMaps === 'function') window.refreshSafetyMaps();
+                if (window.location.pathname !== '/map') window.location.reload();
+            }
+        })
+        .finally(function() {
+            if (btn) btn.disabled = false;
+        });
+    };
+
+    function pollHardwareStatus() {
+        if (document.hidden) return;
+        fetch(hardwareStatusUrl, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+                if (!data || data.status !== 'success') return;
+                var sig = data.state_signature || '';
+                var changed = (lastStateSig !== null && sig !== lastStateSig);
+                var activeChanged = (Boolean(data.active) !== Boolean(lastActive));
+                lastStateSig = sig;
+                lastActive = Boolean(data.active);
+
+                renderGlobalStatus(data);
+                if (changed || activeChanged) {
+                    if (typeof window.refreshSafetyMaps === 'function') window.refreshSafetyMaps();
+                    var activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    var isTyping = (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT');
+                    if (activeChanged && window.location.pathname !== '/map' && !isTyping) {
+                        window.location.reload();
+                    }
+                }
+            })
+            .catch(function() {});
+    }
+
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) pollHardwareStatus();
+    });
+    pollHardwareStatus();
+    setInterval(pollHardwareStatus, 1500);
 })();
 </script>
 @stack('scripts')

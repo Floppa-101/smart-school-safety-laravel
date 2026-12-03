@@ -76,6 +76,8 @@ class MapDataApiController extends Controller
             'sensor_statuses' => $risk['sensor_statuses'] ?? [],
             'compromised_blind_spots' => $risk['compromised_blind_spots'] ?? [],
             'engine' => $risk['engine_used'] ?? 'unknown',
+            'active_incident' => $activeIncident,
+            'hardware_alert' => $activeIncident !== null,
         ]);
     }
 }

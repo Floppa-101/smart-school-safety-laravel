@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\HardwareApiController;
 use App\Http\Controllers\Api\IncidentApiController;
 use App\Http\Controllers\Api\LocationApiController;
 use App\Http\Controllers\Api\MapDataApiController;
@@ -78,4 +79,7 @@ Route::prefix('api')->group(function () {
 
     Route::get('/map-data', [MapDataApiController::class, 'index'])->name('api.map-data');
     Route::post('/sensor', [SensorApiController::class, 'handle'])->name('api.sensor');
+    Route::get('/hardware/status', [HardwareApiController::class, 'status'])->name('api.hardware.status');
+    Route::post('/hardware/trigger', [HardwareApiController::class, 'trigger'])->name('api.hardware.trigger');
+    Route::post('/hardware/reset', [HardwareApiController::class, 'reset'])->name('api.hardware.reset');
 });

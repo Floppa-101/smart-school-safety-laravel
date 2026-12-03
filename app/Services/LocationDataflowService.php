@@ -230,31 +230,46 @@ class LocationDataflowService
 
     public function isValidMapCode(string $code): bool
     {
-        return preg_match('/^1[1-4][1-5]$/', trim($code)) === 1;
+        return preg_match('/^[1-3]$/', trim($code)) === 1;
     }
 
     public function ensureMapFloorsExist(): void
     {
-        $existing = Floor::query()
+        $floor = Floor::query()
             ->where('building_id', 1)
-            ->pluck('floor_number')
-            ->map(fn ($v) => (int) $v)
+            ->where('floor_number', 1)
+            ->first();
+
+        if (!$floor) {
+            $floor = Floor::create([
+                'building_id' => 1,
+                'floor_number' => 1,
+                'floor_name' => 'ชั้น 1 (ห้อง 1–3)',
+            ]);
+        }
+
+        $floorId = (int) $floor->floor_id;
+        $existingCodes = Room::query()
+            ->where('floor_id', $floorId)
+            ->pluck('room_code')
+            ->map(fn ($v) => trim((string) $v))
             ->flip()
             ->all();
 
-        $defaults = [
-            1 => 'ชั้น 1 (โถงอาคารและห้องพักครู)',
-            2 => 'ชั้น 2 (ห้องเรียนและห้องปฏิบัติการ)',
-            3 => 'ชั้น 3 (ห้องคอมพิวเตอร์และห้องเรียน)',
-            4 => 'ชั้น 4 (ห้องเรียนและพื้นที่กิจกรรม)',
-        ];
-
-        for ($f = 1; $f <= 4; $f++) {
-            if (!isset($existing[$f])) {
-                Floor::create([
-                    'building_id' => 1,
-                    'floor_number' => $f,
-                    'floor_name' => $defaults[$f],
+        for ($r = 1; $r <= 3; $r++) {
+            $code = (string) $r;
+            if (!isset($existingCodes[$code])) {
+                Room::create([
+                    'floor_id' => $floorId,
+                    'room_code' => $code,
+                    'room_name' => "ห้อง {$r}",
+                    'room_type' => 'classroom',
+                    'map_position_x' => 50 + (($r - 1) * 160),
+                    'map_position_y' => 40,
+                    'width' => 140,
+                    'height' => 80,
+                    'is_exit' => 0,
+                    'is_assembly_point' => 0,
                 ]);
             }
         }
@@ -262,28 +277,28 @@ class LocationDataflowService
 
     public function resolveLocationCode(string $locationCode): ?array
     {
-        if (!preg_match('/^1([1-4])([1-5])$/', trim($locationCode), $m)) {
+        if (!preg_match('/^([1-3])$/', trim($locationCode), $m)) {
             return null;
         }
 
-        $selectedFloor = (int) $m[1];
-        $selectedRoomIndex = (int) $m[2] - 1;
+        $code = $m[1];
+        $selectedRoomIndex = (int) $code - 1;
 
         $this->ensureMapFloorsExist();
 
         $floor = Floor::query()
             ->where('building_id', 1)
-            ->where('floor_number', $selectedFloor)
+            ->where('floor_number', 1)
             ->first();
         $floorId = $floor ? (int) $floor->floor_id : 1;
 
         $exactRoom = Room::query()
             ->where('floor_id', $floorId)
-            ->where('room_code', $locationCode)
+            ->where('room_code', $code)
             ->first();
 
         $roomId = 1;
-        $roomName = "ห้อง {$m[2]}";
+        $roomName = "ห้อง {$code}";
 
         if ($exactRoom) {
             $roomId = (int) $exactRoom->room_id;
@@ -305,7 +320,7 @@ class LocationDataflowService
             'building_id' => 1,
             'floor_id' => $floorId,
             'room_id' => $roomId,
-            'specific_location' => "รหัส {$locationCode} (อาคาร 1 ชั้น {$selectedFloor} {$roomName})",
+            'specific_location' => "ห้อง {$code} (อาคาร 1 ชั้น 1 {$roomName})",
         ];
     }
 
@@ -337,20 +352,18 @@ class LocationDataflowService
     {
         $this->ensureMapFloorsExist();
 
-        $floors = Floor::query()
+        $floor = Floor::query()
             ->where('building_id', 1)
-            ->whereBetween('floor_number', [1, 4])
-            ->orderBy('floor_number')
-            ->get();
+            ->where('floor_number', 1)
+            ->first();
 
-        $floorByNum = [];
-        foreach ($floors as $f) {
-            $floorByNum[(int) $f->floor_number] = $f;
-        }
+        $floorId = $floor ? (int) $floor->floor_id : 1;
+        $floorName = $floor ? (string) $floor->floor_name : 'ชั้น 1 (ห้อง 1–3)';
 
         $dbRooms = DB::table('rooms as r')
             ->join('floors as f', 'r.floor_id', '=', 'f.floor_id')
             ->where('f.building_id', 1)
+            ->where('f.floor_number', 1)
             ->get(['r.*', 'f.floor_number']);
 
         $roomsByCode = [];
@@ -361,29 +374,23 @@ class LocationDataflowService
         }
 
         $catalog = [];
-        for ($floorNum = 1; $floorNum <= 4; $floorNum++) {
-            $floorRow = $floorByNum[$floorNum] ?? null;
-            $floorId = $floorRow ? (int) $floorRow->floor_id : $floorNum;
-            $floorName = $floorRow ? (string) $floorRow->floor_name : "ชั้น {$floorNum}";
-
-            for ($roomNum = 1; $roomNum <= 5; $roomNum++) {
-                $code = "1{$floorNum}{$roomNum}";
-                $existing = $roomsByCode[$code] ?? null;
-                $catalog[] = [
-                    'room_code' => $code,
-                    'building_id' => 1,
-                    'floor_id' => $floorId,
-                    'floor_number' => $floorNum,
-                    'floor_name' => $floorName,
-                    'room_number' => $roomNum,
-                    'room_id' => $existing ? (int) $existing->room_id : null,
-                    'room_name' => $existing ? (string) $existing->room_name : "ห้อง {$code} (อาคาร 1 ชั้น {$floorNum})",
-                    'room_type' => $existing ? (string) $existing->room_type : 'classroom',
-                    'is_exit' => $existing ? (int) $existing->is_exit : 0,
-                    'is_assembly_point' => $existing ? (int) $existing->is_assembly_point : 0,
-                    'configured' => $existing !== null,
-                ];
-            }
+        for ($roomNum = 1; $roomNum <= 3; $roomNum++) {
+            $code = (string) $roomNum;
+            $existing = $roomsByCode[$code] ?? null;
+            $catalog[] = [
+                'room_code' => $code,
+                'building_id' => 1,
+                'floor_id' => $floorId,
+                'floor_number' => 1,
+                'floor_name' => $floorName,
+                'room_number' => $roomNum,
+                'room_id' => $existing ? (int) $existing->room_id : null,
+                'room_name' => $existing ? (string) $existing->room_name : "ห้อง {$code}",
+                'room_type' => $existing ? (string) $existing->room_type : 'classroom',
+                'is_exit' => $existing ? (int) $existing->is_exit : 0,
+                'is_assembly_point' => $existing ? (int) $existing->is_assembly_point : 0,
+                'configured' => $existing !== null,
+            ];
         }
 
         return $catalog;
@@ -395,8 +402,11 @@ class LocationDataflowService
         if ($this->isValidMapCode($roomCode)) {
             return $roomCode;
         }
-        $specLoc = (string) ($incident['specific_location'] ?? '');
-        if (preg_match('/\b(1[1-4][1-5])\b/', $specLoc, $m)) {
+        $specLoc = trim((string) ($incident['specific_location'] ?? ''));
+        if (preg_match('/^([1-3])$/', $specLoc, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/ห้อง\s*([1-3])(?![0-9–-])/u', $specLoc, $m)) {
             return $m[1];
         }
 
@@ -431,10 +441,10 @@ class LocationDataflowService
             $mapCode = $this->extractIncidentMapCode($inc);
             $bldOk = (int) ($inc['building_id'] ?? 0) === 1;
             $floorNum = (int) ($inc['floor_number'] ?? 0);
-            $floorOk = $floorNum >= 1 && $floorNum <= 4;
-            $codeFloorOk = $mapCode !== null && ((int) $mapCode[1] === $floorNum || !$floorOk);
+            $floorOk = $floorNum === 1;
+            $isAllRoomsAlert = ($inc['room_id'] === null && $bldOk && $floorOk);
 
-            if ($mapCode !== null && $bldOk && $floorOk && $codeFloorOk) {
+            if (($mapCode !== null && $bldOk && $floorOk) || $isAllRoomsAlert) {
                 $validCount++;
             } else {
                 $reasons = [];
@@ -442,12 +452,10 @@ class LocationDataflowService
                     $reasons[] = 'building_id ไม่อยู่ในแผนที่จำลอง (อาคาร 1)';
                 }
                 if (!$floorOk) {
-                    $reasons[] = 'ชั้นไม่อยู่ในช่วง 1-4 ของแผนที่จำลอง';
+                    $reasons[] = 'ชั้นไม่อยู่ในชั้น 1 ของแผนที่จำลอง';
                 }
-                if ($mapCode === null) {
-                    $reasons[] = 'ไม่มีรหัสห้องมาตรฐาน 111-145';
-                } elseif (!$codeFloorOk) {
-                    $reasons[] = "รหัส {$mapCode} ไม่ตรงกับชั้น {$floorNum}";
+                if ($mapCode === null && !$isAllRoomsAlert) {
+                    $reasons[] = 'ไม่มีหมายเลขห้องมาตรฐาน 1–3';
                 }
                 $inc['audit_reason'] = implode(', ', $reasons);
                 $invalidIncidents[] = $inc;
@@ -458,7 +466,7 @@ class LocationDataflowService
             ->join('floors as f', 'r.floor_id', '=', 'f.floor_id')
             ->orderBy('r.room_id')
             ->get(['r.room_id', 'r.room_code', 'r.room_name', 'f.floor_number', 'f.building_id'])
-            ->filter(fn ($r) => (int) $r->building_id !== 1 || !$this->isValidMapCode((string) $r->room_code))
+            ->filter(fn ($r) => (int) $r->building_id !== 1 || (int) $r->floor_number !== 1 || !$this->isValidMapCode((string) $r->room_code))
             ->map(fn ($r) => (array) $r)
             ->values()
             ->all();

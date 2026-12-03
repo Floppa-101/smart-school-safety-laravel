@@ -66,8 +66,8 @@
                         hint-id="confirm_location_code_hint"
                         :value="old('location_code', $prefillCode)"
                         :required="true"
-                        label="รหัสห้อง 3 หลัก (Room Code 111–145)"
-                        placeholder="เช่น 123"
+                        label="หมายเลขห้อง (Room 1–3)"
+                        placeholder="เช่น 1"
                         :collapsible="false"
                         :start-open="true"
                     />
@@ -113,7 +113,7 @@
                 <i class="pi pi-shield"></i><span>แนวทางปฏิบัติขณะเกิดเหตุ</span>
             </h4>
             <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.84rem; color: #475569; line-height: 1.65;">
-                <li><b>รหัส 3 หลัก:</b> หลักแรก = อาคาร (1), หลักสอง = ชั้น (1–4), หลักสาม = ห้อง (1–5)</li>
+                <li><b>หมายเลขห้อง:</b> อาคาร 1 ชั้น 1 ประกอบด้วยห้องเรียงลำดับ 1, 2, 3</li>
                 <li><b>ปลอดภัย:</b> กด "ฉันปลอดภัยแล้ว" เมื่อถึงจุดรวมพลหรือพื้นที่ปลอดภัย</li>
                 <li><b>ติดค้าง/บาดเจ็บ:</b> ระบุอาการและกด "ขอความช่วยเหลือ (SOS)" ทันที</li>
             </ul>

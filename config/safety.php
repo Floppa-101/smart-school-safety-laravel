@@ -10,4 +10,5 @@ return [
     'sensor_timeout_minutes' => (int) env('SAFETY_SENSOR_TIMEOUT_MINUTES', 5),
     'smoke_threshold' => (float) env('SAFETY_SMOKE_THRESHOLD', 400.0),
     'temperature_threshold' => (float) env('SAFETY_TEMPERATURE_THRESHOLD', 55.0),
+    'hardware_api_token' => env('HARDWARE_API_TOKEN', ''),
 ];

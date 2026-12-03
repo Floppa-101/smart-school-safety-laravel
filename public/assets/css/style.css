@@ -1532,8 +1532,8 @@ textarea.form-control {
 
 .safety-elevation-bays {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
   min-width: 0;
 }
 
@@ -1608,8 +1608,9 @@ textarea.form-control {
 }
 
 .safety-elevation-bay.zone-danger {
-  background: #fef2f2;
+  background: #fee2e2;
   border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
 }
 
 .safety-elevation-bay.zone-danger .safety-elevation-bay-dot {

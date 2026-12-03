@@ -6,8 +6,8 @@
     'hintId' => null,
     'value' => '',
     'required' => true,
-    'label' => 'รหัสห้อง 3 หลัก (111–145)',
-    'placeholder' => 'เช่น 123',
+    'label' => 'หมายเลขห้อง (1–3)',
+    'placeholder' => 'เช่น 1',
     'inputClass' => 'form-control font-mono',
     'collapsible' => false,
     'startOpen' => null,
@@ -18,9 +18,9 @@
     $errorId = $errorId ?: ($inputId . '_error');
     $hintId = $hintId ?: ($inputId . '_hint');
     $value = trim((string) $value);
-    $isValid = (bool) preg_match('/^1[1-4][1-5]$/', $value);
-    $selFloor = $isValid ? (int) $value[1] : 0;
-    $selRoom = $isValid ? (int) $value[2] : 0;
+    $isValid = (bool) preg_match('/^[1-3]$/', $value);
+    $selFloor = $isValid ? 1 : 0;
+    $selRoom = $isValid ? (int) $value : 0;
     $startOpen = $startOpen ?? !$collapsible;
     $resolvedInitialView = ($initialView ?? ($isValid ? 'front' : 'top')) === 'front' ? 'front' : 'top';
 @endphp
@@ -36,8 +36,8 @@
                 id="{{ $inputId }}"
                 name="{{ $inputName }}"
                 inputmode="numeric"
-                maxlength="3"
-                pattern="1[1-4][1-5]"
+                maxlength="1"
+                pattern="[1-3]"
                 @if($required) required @endif
                 aria-describedby="{{ $hintId }} {{ $errorId }}"
                 placeholder="{{ $placeholder }}"
@@ -54,7 +54,7 @@
             @endif
         </div>
         <div id="{{ $hintId }}" class="safety-lp-hint">
-            พิมพ์รหัส 111–145 (อาคาร 1 · ชั้น 1–4 · ห้อง 1–5) หรือแตะเลือกห้องบนแผนผังด้านล่าง
+            พิมพ์หมายเลขห้อง 1–3 (อาคาร 1 · ชั้น 1 · ห้อง 1–3) หรือแตะเลือกห้องบนแผนผังด้านล่าง
         </div>
         <div id="{{ $errorId }}" role="alert" aria-live="polite" style="display: none; margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; color: #ef4444;"></div>
     </div>
@@ -73,7 +73,7 @@
                                 <span class="safety-topview-building-title">อาคาร 1</span>
                                 <span class="safety-topview-building-pill" @if($isMainMap) id="topview-b1-status" @endif data-lp-b1-status>สถานะปกติ</span>
                             </span>
-                            <span class="safety-topview-building-meta font-mono">4 ชั้น · 20 ห้อง (111–145)</span>
+                            <span class="safety-topview-building-meta font-mono">1 ชั้น · 3 ห้อง (ห้อง 1–3)</span>
                             <span class="safety-topview-building-cta">แตะเพื่อเลือกชั้นและห้อง →</span>
                         </button>
                     </div>
@@ -90,26 +90,26 @@
                 </div>
                 <div class="safety-elevation-shell" role="region" aria-label="แผนผังมุมมองด้านหน้า อาคาร 1">
                     <div class="safety-elevation-facade">
-                        @for ($f = 4; $f >= 1; $f--)
-                            <div class="safety-elevation-floor {{ $selFloor === $f ? 'is-active-floor' : '' }}" data-lp-floor-row="{{ $f }}">
+                        @php $f = 1; @endphp
+                            <div class="safety-elevation-floor {{ $selFloor === 1 ? 'is-active-floor' : '' }}" data-lp-floor-row="1">
                                 <div class="safety-elevation-stair safety-elevation-stair--left" aria-hidden="true">
-                                    <span class="safety-elevation-stair-fl font-mono">{{ $f }}F</span>
+                                    <span class="safety-elevation-stair-fl font-mono">1F</span>
                                     <span class="safety-elevation-stair-lbl">บันไดซ้าย</span>
                                 </div>
-                                <div class="safety-elevation-bays" role="group" aria-label="ชั้น {{ $f }}">
-                                    @for ($r = 1; $r <= 5; $r++)
+                                <div class="safety-elevation-bays" role="group" aria-label="ชั้น 1">
+                                    @for ($r = 1; $r <= 3; $r++)
                                         @php
-                                            $code = sprintf('1%d%d', $f, $r);
-                                            $active = ($selFloor === $f && $selRoom === $r);
+                                            $code = (string) $r;
+                                            $active = ($selRoom === $r);
                                         @endphp
                                         <button
                                             type="button"
                                             class="safety-elevation-bay {{ $active ? 'selected' : '' }}"
-                                            data-lp-floor="{{ $f }}"
+                                            data-lp-floor="1"
                                             data-lp-room="{{ $r }}"
                                             data-lp-code="{{ $code }}"
                                             aria-pressed="{{ $active ? 'true' : 'false' }}"
-                                            aria-label="อาคาร 1 ชั้น {{ $f }} ห้อง {{ $r }} รหัส {{ $code }}"
+                                            aria-label="อาคาร 1 ชั้น 1 ห้อง {{ $r }}"
                                         >
                                             <span class="safety-elevation-bay-dot" aria-hidden="true"></span>
                                             <span class="safety-elevation-bay-code font-mono">{{ $code }}</span>
@@ -121,7 +121,6 @@
                                     <span class="safety-elevation-stair-lbl">บันไดขวา</span>
                                 </div>
                             </div>
-                        @endfor
                     </div>
                 </div>
             </div>
@@ -141,24 +140,33 @@
         var cache = window.__safetyFloorDataCache;
         var dangerCount = 0, warningCount = 0, offlineCount = 0;
 
-        [1, 2, 3, 4].forEach(function(fl) {
-            var data = cache[fl];
-            if (!data) return;
+        var data = cache[1];
+        if (data) {
             var rooms = data.rooms || [];
             var zones = data.zones || {};
-            for (var i = 0; i < 5; i++) {
+            var roomByCode = {};
+            rooms.forEach(function(rm) {
+                if (rm && rm.room_code !== undefined) roomByCode[String(rm.room_code)] = rm;
+            });
+            for (var i = 0; i < 3; i++) {
                 var rNum = String(i + 1);
-                var rm = rooms[i];
+                var rm = roomByCode[rNum] || rooms[i];
                 var z = (rm && zones[String(rm.room_id)]) ? zones[String(rm.room_id)] : 'normal';
-                var bay = mapRoot.querySelector('[data-lp-floor="' + fl + '"][data-lp-room="' + rNum + '"]');
+                var bay = mapRoot.querySelector('[data-lp-code="' + rNum + '"]') || mapRoot.querySelector('[data-lp-floor="1"][data-lp-room="' + rNum + '"]');
                 if (bay) {
                     bay.classList.remove('zone-danger', 'zone-warning', 'zone-safe', 'zone-sensor-offline');
-                    if (z === 'danger') bay.classList.add('zone-danger');
-                    else if (z === 'warning') bay.classList.add('zone-warning');
-                    else if (z === 'sensor_offline') {
+                    bay.title = '';
+                    if (z === 'danger') {
+                        bay.classList.add('zone-danger');
+                        bay.title = 'พื้นที่แจ้งเหตุฉุกเฉิน (ALERT)';
+                    } else if (z === 'warning') {
+                        bay.classList.add('zone-warning');
+                    } else if (z === 'sensor_offline') {
                         bay.classList.add('zone-sensor-offline');
                         bay.title = 'เซนเซอร์ออฟไลน์/ขัดข้อง (Blind Spot) — ต้องตรวจสอบพื้นที่ด้วยตนเอง';
-                    } else if (z === 'safe') bay.classList.add('zone-safe');
+                    } else if (z === 'safe') {
+                        bay.classList.add('zone-safe');
+                    }
                 }
             }
             Object.keys(zones).forEach(function(k) {
@@ -166,7 +174,7 @@
                 else if (zones[k] === 'warning') warningCount++;
                 else if (zones[k] === 'sensor_offline') offlineCount++;
             });
-        });
+        }
 
         var pill = mapRoot.querySelector('[data-lp-b1-status]');
         var bldg = mapRoot.querySelector('[data-lp-open-building="1"]');
@@ -190,18 +198,15 @@
         }
     }
 
-    function loadAllFloorsRiskOnce() {
-        if (riskLoaded) return;
+    function loadFloorRisk(force) {
+        if (riskLoaded && !force) return;
         riskLoaded = true;
-        var reqs = [1, 2, 3, 4].map(function(fl) {
-            return fetch(mapDataBaseUrl + '?floor=' + encodeURIComponent(fl))
-                .then(function(r) { return r.json(); })
-                .then(function(data) {
-                    if (data && data.status === 'success') window.__safetyFloorDataCache[fl] = data;
-                });
-        });
-        Promise.all(reqs)
-            .then(function() {
+        fetch(mapDataBaseUrl + '?floor=1', { cache: 'no-store' })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data && data.status === 'success') {
+                    window.__safetyFloorDataCache[1] = data;
+                }
                 document.querySelectorAll('[data-safety-map]').forEach(applyRiskToMapRoot);
                 document.dispatchEvent(new CustomEvent('safety:map-data-loaded', { detail: { cache: window.__safetyFloorDataCache } }));
             })
@@ -209,6 +214,10 @@
                 document.dispatchEvent(new CustomEvent('safety:map-data-error'));
             });
     }
+
+    window.refreshSafetyMaps = function() {
+        loadFloorRisk(true);
+    };
 
     function initMapRoot(mapRoot) {
         if (!mapRoot || mapRoot.dataset.lpMapBound === '1') return;
@@ -231,15 +240,14 @@
         }
 
         function highlightCode(code, openFrontIfValid) {
-            var valid = /^1[1-4][1-5]$/.test(code);
-            var fl = valid ? code[1] : '';
+            var valid = /^[1-3]$/.test(code);
             bays.forEach(function(b) {
                 var match = valid && b.getAttribute('data-lp-code') === code;
                 b.classList.toggle('selected', match);
                 b.setAttribute('aria-pressed', match ? 'true' : 'false');
             });
             rows.forEach(function(row) {
-                row.classList.toggle('is-active-floor', valid && row.getAttribute('data-lp-floor-row') === fl);
+                row.classList.toggle('is-active-floor', valid && row.getAttribute('data-lp-floor-row') === '1');
             });
             if (valid && openFrontIfValid) setView('front');
         }
@@ -272,13 +280,13 @@
 
         if (input) {
             input.addEventListener('input', function() {
-                var cleaned = input.value.replace(/\D/g, '').slice(0, 3);
+                var cleaned = input.value.replace(/\D/g, '').slice(0, 1);
                 if (input.value !== cleaned) input.value = cleaned;
                 highlightCode(cleaned, true);
-                if (/^1[1-4][1-5]$/.test(cleaned)) {
+                if (/^[1-3]$/.test(cleaned)) {
                     mapRoot.dispatchEvent(new CustomEvent('safety:room-picked', {
                         bubbles: true,
-                        detail: { building: 1, floor: parseInt(cleaned[1], 10), room: parseInt(cleaned[2], 10), code: cleaned }
+                        detail: { building: 1, floor: 1, room: parseInt(cleaned, 10), code: cleaned }
                     }));
                 }
             });
@@ -288,7 +296,7 @@
 
     function initAll() {
         document.querySelectorAll('[data-safety-map]').forEach(initMapRoot);
-        loadAllFloorsRiskOnce();
+        loadFloorRisk(false);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);

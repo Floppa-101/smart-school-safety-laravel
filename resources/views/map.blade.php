@@ -4,7 +4,7 @@
 <div id="map-header" class="safety-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
     <div>
         <h2 class="safety-page-title">แผนผังอาคารเรียนและเส้นทางหนีภัย</h2>
-        <p style="margin: 0.2rem 0 0; color: #64748b; font-size: 0.85rem;">ผังโรงเรียน (มุมมองด้านบน) และมุมมองด้านหน้าอาคารเรียน 1 • รหัสตำแหน่ง 3 หลัก</p>
+        <p style="margin: 0.2rem 0 0; color: #64748b; font-size: 0.85rem;">ผังโรงเรียน (มุมมองด้านบน) และมุมมองด้านหน้าอาคารเรียน 1 • ชั้นเดียว 3 ห้อง (ห้อง 1–3)</p>
     </div>
     <div id="map-live-route-badge" style="font-size: 0.82rem; color: #475569;">
         <span class="p-tag p-tag-secondary"><i class="pi pi-sync" style="margin-right: 4px;"></i> กำลังเชื่อมโยงข้อมูลความเสี่ยง...</span>
@@ -94,7 +94,7 @@ function updateRouteGuidance(floorNum) {
         if (safePath.length > 0) {
             badge.innerHTML = '<span class="p-tag p-tag-success"><i class="pi pi-directions" style="margin-right: 4px;"></i> เส้นทางอพยพพร้อมใช้งาน (' + safePath.length + ' จุด)</span>';
         } else if (data) {
-            badge.innerHTML = '<span class="p-tag p-tag-secondary"><i class="pi pi-check" style="color: #00a86b; margin-right: 4px;"></i> เชื่อมต่อแผนผังครบ 4 ชั้นแล้ว (' + (data.engine || 'rust') + ')</span>';
+            badge.innerHTML = '<span class="p-tag p-tag-secondary"><i class="pi pi-check" style="color: #00a86b; margin-right: 4px;"></i> เชื่อมต่อแผนผัง 1 ชั้น (3 ห้อง) แล้ว (' + (data.engine || 'rust') + ')</span>';
         }
     }
     if (routeBox) {
@@ -108,10 +108,10 @@ function updateRouteGuidance(floorNum) {
 }
 
 function updateSelectedPanel(b, f, r) {
-    currentBuilding = Number(b) || 1;
-    currentFloor = Number(f) || 1;
+    currentBuilding = 1;
+    currentFloor = 1;
     currentRoom = Number(r) || 1;
-    var code = String(currentBuilding) + String(currentFloor) + String(currentRoom);
+    var code = String(currentRoom);
 
     document.getElementById('location-code-display').textContent = code;
     document.getElementById('lbl-building').textContent = String(currentBuilding);
@@ -135,7 +135,7 @@ document.addEventListener('safety:map-data-error', function() {
 });
 
 function setSelectedRoomSensorStatus(targetStatus) {
-    var code = String(currentBuilding) + String(currentFloor) + String(currentRoom);
+    var code = String(currentRoom);
     var fb = document.getElementById('sensor-action-feedback');
     if (fb) fb.textContent = 'กำลังอัปเดตสถานะเซนเซอร์ห้อง ' + code + '...';
     fetch(sensorApiUrl, {

@@ -57,7 +57,7 @@ class SensorApiController extends Controller
         $payloadType = strtolower(trim((string) $request->input('type', '')));
         $sensorType = strtolower(trim((string) $request->input('sensor_type', 'smoke')));
         $sensorValue = (float) $request->input('value', 0.0);
-        $roomId = (int) $request->input('room_id', 15);
+        $roomId = (int) $request->input('room_id', 1);
         $deviceToken = trim((string) ($request->input('device_token') ?? $request->input('device_id') ?? ''));
 
         $room = Room::query()->with('floor')->find($roomId);

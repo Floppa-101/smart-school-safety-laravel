@@ -64,7 +64,7 @@ class LocationApiController extends Controller
             $needsHelp = false;
         } elseif ($locationCode !== '') {
             if (!$this->locations->isValidMapCode($locationCode)) {
-                return response()->json(['status' => 'error', 'message' => 'Invalid location_code: must match simulated map (111-145)'], 400);
+                return response()->json(['status' => 'error', 'message' => 'Invalid location_code: must match simulated map (1-3)'], 400);
             }
             $resolved = $this->locations->resolveLocationCode($locationCode);
             if ($resolved) {

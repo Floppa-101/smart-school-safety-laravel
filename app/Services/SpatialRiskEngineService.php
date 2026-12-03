@@ -146,19 +146,32 @@ class SpatialRiskEngineService
         if ($incidentId !== null && $incidentId > 0) {
             $activeIncidents = Incident::query()
                 ->where('status', 'active')
-                ->whereNotNull('room_id')
-                ->get(['room_id', 'severity', 'incident_type']);
+                ->get(['room_id', 'floor_id', 'severity', 'incident_type']);
 
             $byRoom = [];
             foreach ($activeIncidents as $inc) {
-                $rid = (int) $inc->room_id;
                 $intensity = ($inc->severity === 'emergency') ? 2.0 : 1.0;
                 $isFire = ($inc->incident_type === 'fire');
-                if (!isset($byRoom[$rid])) {
-                    $byRoom[$rid] = ['intensity' => $intensity, 'is_fire' => $isFire];
+
+                // Hardware / floor-wide alert (room_id === null): mark every room on that floor as direct danger
+                $targetRoomIds = [];
+                if ($inc->room_id !== null) {
+                    $targetRoomIds[] = (int) $inc->room_id;
                 } else {
-                    $byRoom[$rid]['intensity'] = max($byRoom[$rid]['intensity'], $intensity);
-                    $byRoom[$rid]['is_fire'] = $byRoom[$rid]['is_fire'] || $isFire;
+                    $fId = (int) $inc->floor_id;
+                    $floorList = $roomsByFloor[$fId] ?? $rooms->all();
+                    foreach ($floorList as $fr) {
+                        $targetRoomIds[] = (int) $fr->room_id;
+                    }
+                }
+
+                foreach ($targetRoomIds as $rid) {
+                    if (!isset($byRoom[$rid])) {
+                        $byRoom[$rid] = ['intensity' => $intensity, 'is_fire' => $isFire];
+                    } else {
+                        $byRoom[$rid]['intensity'] = max($byRoom[$rid]['intensity'], $intensity);
+                        $byRoom[$rid]['is_fire'] = $byRoom[$rid]['is_fire'] || $isFire;
+                    }
                 }
             }
 

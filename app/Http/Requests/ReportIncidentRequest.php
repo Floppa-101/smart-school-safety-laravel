@@ -16,7 +16,7 @@ class ReportIncidentRequest extends FormRequest
         return [
             'incident_type' => ['nullable', 'in:fire,threat,general_emergency,earthquake,chemical'],
             'severity' => ['nullable', 'in:alert,urgent,emergency'],
-            'location_code' => ['nullable', 'regex:/^1[1-4][1-5]$/'],
+            'location_code' => ['nullable', 'regex:/^[1-3]$/'],
             'room_id' => ['nullable', 'integer', 'min:1'],
             'building_id' => ['nullable', 'integer', 'min:1'],
             'floor_id' => ['nullable', 'integer', 'min:1'],
@@ -27,7 +27,7 @@ class ReportIncidentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'location_code.regex' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลักที่มีในแผนผัง (111–145)',
+            'location_code.regex' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกหมายเลขห้องที่มีในแผนผัง (1–3)',
             'description.required' => 'กรุณาระบุรายละเอียดเหตุการณ์',
         ];
     }

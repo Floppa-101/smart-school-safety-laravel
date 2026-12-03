@@ -13,12 +13,12 @@
 </div>
 
 <section id="add-room-section" class="safety-card">
-    <h3 style="margin: 0 0 1rem; font-size: 1.05rem; font-weight: 700;">เพิ่มหรืออัปเดตห้องตามแผนที่จำลอง (111–145)</h3>
+    <h3 style="margin: 0 0 1rem; font-size: 1.05rem; font-weight: 700;">เพิ่มหรืออัปเดตห้องตามแผนที่จำลอง (ห้อง 1–3)</h3>
     <form action="{{ route('buildings.rooms') }}" method="POST">
         @csrf
         <div class="safety-form-grid-2" style="margin-bottom: 0.75rem;">
             <div>
-                <label for="floor_id" class="form-label">เลือกชั้นของอาคาร (ชั้น 1–4):</label>
+                <label for="floor_id" class="form-label">เลือกชั้นของอาคาร (ชั้น 1):</label>
                 <select id="floor_id" name="floor_id" class="form-control">
                     @foreach ($floors as $f)
                         <option value="{{ $f->floor_id }}" data-floor-num="{{ $f->floor_number }}">{{ $f->floor_name }}</option>
@@ -26,7 +26,7 @@
                 </select>
             </div>
             <div>
-                <label for="room_code" class="form-label">รหัสพื้นที่ / ห้องตามแผนที่จำลอง (111–145):</label>
+                <label for="room_code" class="form-label">หมายเลขห้องตามแผนที่จำลอง (1–3):</label>
                 <select id="room_code" name="room_code" class="form-control font-mono" required>
                     @foreach ($mapCatalog as $slot)
                         <option value="{{ $slot['room_code'] }}" data-floor-num="{{ $slot['floor_number'] }}">

@@ -27,7 +27,7 @@ class BuildingController extends Controller
         $building = Building::query()->find(1);
         $floors = Floor::query()
             ->where('building_id', 1)
-            ->whereBetween('floor_number', [1, 4])
+            ->where('floor_number', 1)
             ->orderBy('floor_number')
             ->get();
 
@@ -53,15 +53,15 @@ class BuildingController extends Controller
         $floor = Floor::query()
             ->where('floor_id', $floorId)
             ->where('building_id', 1)
-            ->whereBetween('floor_number', [1, 4])
+            ->where('floor_number', 1)
             ->first();
 
         if (!$floor) {
-            return back()->withErrors(['floor_id' => 'กรุณาเลือกชั้นที่มีอยู่บนแผนที่จำลองเท่านั้น (ชั้น 1–4)'])->withInput();
+            return back()->withErrors(['floor_id' => 'กรุณาเลือกชั้นที่มีอยู่บนแผนที่จำลองเท่านั้น (ชั้น 1)'])->withInput();
         }
 
-        if ((int) $roomCode[1] !== (int) $floor->floor_number) {
-            return back()->withErrors(['room_code' => "รหัสห้อง {$roomCode} ไม่ตรงกับชั้น {$floor->floor_number} บนแผนที่จำลอง"])->withInput();
+        if (!$this->locations->isValidMapCode($roomCode)) {
+            return back()->withErrors(['room_code' => "รหัสห้อง {$roomCode} ไม่ถูกต้อง (ต้องเป็นหมายเลข 1–3)"])->withInput();
         }
 
         $existing = Room::query()->where('room_code', $roomCode)->first();

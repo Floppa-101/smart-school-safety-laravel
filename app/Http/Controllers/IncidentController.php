@@ -34,7 +34,7 @@ class IncidentController extends Controller
         $roomId = $request->filled('room_id') ? (int) $request->input('room_id') : null;
 
         if ($locationCode === '' && $roomId === null) {
-            return back()->withErrors(['location_code' => 'กรุณากรอกรหัสห้อง 3 หลัก (เช่น 123)'])->withInput();
+            return back()->withErrors(['location_code' => 'กรุณากรอกหมายเลขห้อง (1–3)'])->withInput();
         }
 
         $buildingId = 1;
@@ -116,7 +116,7 @@ class IncidentController extends Controller
         $roomId = $request->filled('room_id') ? (int) $request->input('room_id') : null;
 
         if ($locationCode === '' && $roomId === null) {
-            return back()->withErrors(['location_code' => 'กรุณาระบุรหัสตำแหน่งบนแผนที่จำลอง (111–145)'])->withInput();
+            return back()->withErrors(['location_code' => 'กรุณาระบุหมายเลขห้องบนแผนที่จำลอง (1–3)'])->withInput();
         }
 
         $buildingId = 1;

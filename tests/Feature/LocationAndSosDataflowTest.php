@@ -32,9 +32,9 @@ class LocationAndSosDataflowTest extends TestCase
             'incident_type' => 'fire',
             'severity' => 'emergency',
             'building_id' => 1,
-            'floor_id' => 3,
-            'room_id' => 15,
-            'specific_location' => 'ห้องคอมพิวเตอร์',
+            'floor_id' => 1,
+            'room_id' => 3,
+            'specific_location' => 'ห้อง 3',
             'description' => 'ไฟไหม้ชั้น 3',
         ], (int) $admin->user_id);
 
@@ -46,7 +46,7 @@ class LocationAndSosDataflowTest extends TestCase
         // Tananya confirms safe via 3-digit code
         $this->actingAs($tananya)
             ->postJson('/api/location', [
-                'location_code' => '121',
+                'location_code' => '1',
                 'status' => 'in_selected_area',
                 'needs_help' => false,
             ])
@@ -56,7 +56,7 @@ class LocationAndSosDataflowTest extends TestCase
         // Warayut triggers SOS
         $this->actingAs($warayut)
             ->post('/confirm-location', [
-                'location_code' => '132',
+                'location_code' => '2',
                 'submit_action' => 'sos',
                 'help_details' => 'ติดค้างในห้อง มีควันหนาแน่น',
             ])

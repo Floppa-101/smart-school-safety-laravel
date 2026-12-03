@@ -54,7 +54,7 @@ class IncidentDataflowTest extends TestCase
             ->post('/report-incident', [
                 'incident_type' => 'fire',
                 'severity' => 'emergency',
-                'location_code' => '123',
+                'location_code' => '2',
                 'description' => 'พบควันไฟหนาแน่นบริเวณชั้น 2',
             ])
             ->assertRedirect();

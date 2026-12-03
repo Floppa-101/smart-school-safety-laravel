@@ -68,7 +68,7 @@ class LocationController extends Controller
             $helpDetails = '';
         } else {
             if ($locationCode === '' && $roomId <= 0) {
-                return back()->withErrors(['location_code' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลักที่มีในแผนผัง (111–145)'])->withInput();
+                return back()->withErrors(['location_code' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกหมายเลขห้องที่มีในแผนผัง (1–3)'])->withInput();
             }
 
             if ($locationCode !== '') {

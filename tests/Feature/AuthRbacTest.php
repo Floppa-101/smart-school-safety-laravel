@@ -86,9 +86,9 @@ class AuthRbacTest extends TestCase
             'incident_type' => 'fire',
             'severity' => 'emergency',
             'building_id' => 1,
-            'floor_id' => 2,
-            'room_id' => 10,
-            'specific_location' => 'Lab 2',
+            'floor_id' => 1,
+            'room_id' => 2,
+            'specific_location' => 'ห้อง 2',
             'description' => 'Smoke detected',
         ], (int) $admin->user_id);
 

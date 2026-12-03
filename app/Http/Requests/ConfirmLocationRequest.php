@@ -16,7 +16,7 @@ class ConfirmLocationRequest extends FormRequest
         return [
             'submit_action' => ['nullable', 'string', 'max:50'],
             'status' => ['nullable', 'in:in_selected_area,moving,at_assembly_point,cannot_confirm,needs_help,evacuated_off_campus'],
-            'location_code' => ['nullable', 'regex:/^1[1-4][1-5]$/'],
+            'location_code' => ['nullable', 'regex:/^[1-3]$/'],
             'room_id' => ['nullable', 'integer', 'min:1'],
             'building_id' => ['nullable', 'integer', 'min:1'],
             'floor_id' => ['nullable', 'integer', 'min:1'],
@@ -31,7 +31,7 @@ class ConfirmLocationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'location_code.regex' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลักที่มีในแผนผัง (111–145)',
+            'location_code.regex' => 'รหัสห้องไม่ถูกต้อง กรุณากรอกหมายเลขห้องที่มีในแผนผัง (1–3)',
         ];
     }
 }

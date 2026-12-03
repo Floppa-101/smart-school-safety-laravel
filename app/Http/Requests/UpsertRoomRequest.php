@@ -15,7 +15,7 @@ class UpsertRoomRequest extends FormRequest
     {
         return [
             'floor_id' => ['required', 'integer', 'min:1'],
-            'room_code' => ['required', 'regex:/^1[1-4][1-5]$/'],
+            'room_code' => ['required', 'regex:/^[1-3]$/'],
             'room_name' => ['required', 'string', 'max:255'],
             'room_type' => ['nullable', 'in:classroom,lab,office,corridor,staircase,exit,assembly_point'],
             'is_exit' => ['nullable'],

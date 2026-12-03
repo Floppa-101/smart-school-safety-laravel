@@ -23,24 +23,19 @@ class MapController extends Controller
         );
 
         $locParam = preg_replace('/\D/', '', (string) $request->query('loc', '')) ?? '';
-        if (strlen($locParam) === 3) {
-            $selectedBuilding = 1;
-            $selectedFloor = (int) $locParam[1];
-            $selectedRoom = (int) $locParam[2];
+        $selectedBuilding = 1;
+        $selectedFloor = 1;
+        if ($locParam !== '') {
+            $selectedRoom = (int) substr($locParam, -1);
         } else {
-            $selectedBuilding = 1;
-            $selectedFloor = (int) $request->query('floor', 1);
             $selectedRoom = (int) $request->query('room', 1);
         }
 
-        if ($selectedFloor < 1 || $selectedFloor > 4) {
-            $selectedFloor = 1;
-        }
-        if ($selectedRoom < 1 || $selectedRoom > 5) {
+        if ($selectedRoom < 1 || $selectedRoom > 3) {
             $selectedRoom = 1;
         }
 
-        $locationCode = sprintf('%d%d%d', $selectedBuilding, $selectedFloor, $selectedRoom);
+        $locationCode = (string) $selectedRoom;
 
         return view('map', [
             'activeIncident' => $activeIncident,
