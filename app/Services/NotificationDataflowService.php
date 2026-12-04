@@ -221,6 +221,7 @@ class NotificationDataflowService
         return Notification::query()
             ->leftJoin('incidents', 'notifications.incident_id', '=', 'incidents.incident_id')
             ->where('notifications.user_id', $userId)
+            ->whereIn('notifications.channel', ['web', 'maintenance'])
             ->orderByDesc('notifications.sent_at')
             ->orderByDesc('notifications.notification_id')
             ->limit($limit)

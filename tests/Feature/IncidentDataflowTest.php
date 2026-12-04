@@ -64,6 +64,7 @@ class IncidentDataflowTest extends TestCase
         $this->assertSame(1, (int) $incident->report_count);
         $this->assertGreaterThan(0, IncidentLocation::where('incident_id', $incident->incident_id)->count());
         $this->assertGreaterThan(0, Notification::where('incident_id', $incident->incident_id)->count());
+        $this->actingAs($student)->get('/notifications')->assertOk()->assertSee('1 ข้อความ');
 
         // 2. Dashboard and Reports show active incident
         $this->actingAs($student)
