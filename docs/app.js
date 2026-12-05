@@ -7,7 +7,7 @@
     const state = {
         flashSuccess: null,
         flashError: null,
-        selectedMapCode: '111',
+        selectedMapCode: '1',
         mapView: 'top',
         selectedReportIncidentId: 0,
         incidentFilter: 'all',
@@ -202,13 +202,13 @@
         }
 
         let floorsHtml = '';
-        for (let f = 4; f >= 1; f--) {
+        for (let f = 1; f >= 1; f--) {
             const fd = floorData[f];
             const rooms = fd.rooms || [];
             const zones = fd.zones || {};
             let baysHtml = '';
-            for (let r = 1; r <= 5; r++) {
-                const code = `1${f}${r}`;
+            for (let r = 1; r <= 3; r++) {
+                const code = String(r);
                 const active = selFloor === f && selRoom === r;
                 const rm = rooms[r - 1];
                 const z = rm && zones[String(rm.room_id)] ? zones[String(rm.room_id)] : 'normal';
@@ -244,17 +244,17 @@
         return `<div class="safety-lp" id="${escapeHtml(id)}" data-location-picker data-input-id="${escapeHtml(inputId)}">
             <div class="safety-lp-input-row">
                 <label for="${escapeHtml(inputId)}" class="form-label" style="display:block;margin-bottom:0.35rem;">
-                    ${escapeHtml(label || 'รหัสห้อง 3 หลัก (111–145)')} ${required ? '<span style="color:#ef4444;" aria-hidden="true">*</span>' : ''}
+                    ${escapeHtml(label || 'รหัสห้อง (1–3)')} ${required ? '<span style="color:#ef4444;" aria-hidden="true">*</span>' : ''}
                 </label>
                 <div class="safety-lp-input-wrap">
-                    <input type="text" id="${escapeHtml(inputId)}" name="location_code" inputmode="numeric" maxlength="3" pattern="1[1-4][1-5]"
-                        ${required ? 'required' : ''} placeholder="เช่น 123" value="${escapeHtml(cleanVal)}"
+                    <input type="text" id="${escapeHtml(inputId)}" name="location_code" inputmode="numeric" maxlength="1" pattern="[1-3]"
+                        ${required ? 'required' : ''} placeholder="เช่น 1" value="${escapeHtml(cleanVal)}"
                         class="form-control font-mono" style="font-size:1.1rem;font-weight:700;letter-spacing:0.1em;" data-lp-input>
                     ${collapsible ? `<button type="button" class="btn btn-outline safety-lp-toggle-btn" data-lp-toggle aria-expanded="${openPanel ? 'true' : 'false'}">
                         <i class="pi pi-map" aria-hidden="true"></i><span>${openPanel ? 'ซ่อนแผนผัง' : 'เลือกจากแผนผัง'}</span>
                     </button>` : ''}
                 </div>
-                <div class="safety-lp-hint">พิมพ์รหัส 111–145 (อาคาร 1 · ชั้น 1–4 · ห้อง 1–5) หรือแตะเลือกห้องบนแผนผังด้านล่าง</div>
+                <div class="safety-lp-hint">พิมพ์รหัส 1–3 (อาคาร 1 · ชั้น 1 · ห้อง 1–3) หรือแตะเลือกห้องบนแผนผังด้านล่าง</div>
                 <div id="${escapeHtml(inputId)}_error" role="alert" aria-live="polite" style="display:none;margin-top:0.35rem;font-size:0.82rem;font-weight:600;color:#ef4444;"></div>
             </div>
             <div class="safety-lp-map-box" data-lp-panel ${openPanel ? '' : 'hidden'}>
@@ -271,7 +271,7 @@
                                         <span class="safety-topview-building-title">อาคาร 1</span>
                                         <span class="safety-topview-building-pill ${pillClass}" data-lp-b1-status>${escapeHtml(pillText)}</span>
                                     </span>
-                                    <span class="safety-topview-building-meta font-mono">4 ชั้น · 20 ห้อง (111–145)</span>
+                                    <span class="safety-topview-building-meta font-mono">1 ชั้น · 3 ห้อง (1–3)</span>
                                     <span class="safety-topview-building-cta">แตะเพื่อเลือกชั้นและห้อง →</span>
                                 </button>
                             </div>
@@ -509,7 +509,7 @@
             state.selectedMapCode = qLoc;
             state.mapView = 'front';
         }
-        const code = store.isValidMapCode(state.selectedMapCode) ? state.selectedMapCode : '111';
+        const code = store.isValidMapCode(state.selectedMapCode) ? state.selectedMapCode : '1';
         const b = Number(code[0]);
         const f = Number(code[1]);
         const r = Number(code[2]);
@@ -544,7 +544,7 @@
             </div>
             <div class="safety-split-layout" style="margin-bottom:1.5rem;">
                 <section id="map-diagram-section" class="safety-card" style="padding:1.25rem;margin-bottom:0;">
-                    ${renderLocationPicker({ id: 'main-map', inputId: 'map_location_code', value: code, required: false, label: 'รหัสห้อง 3 หลัก (111–145)', collapsible: false, startOpen: true, initialView: state.mapView, isMainMap: true })}
+                    ${renderLocationPicker({ id: 'main-map', inputId: 'map_location_code', value: code, required: false, label: 'รหัสห้อง (1–3)', collapsible: false, startOpen: true, initialView: state.mapView, isMainMap: true })}
                     ${routeBoxHtml}
                 </section>
                 <aside class="safety-sticky-panel" style="display:flex;flex-direction:column;gap:1rem;">
@@ -613,7 +613,7 @@
                 <section class="safety-card" id="location-form-section" style="margin-bottom:0;">
                     <h3 style="margin:0 0 0.85rem 0;font-size:1.05rem;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:0.4rem;"><i class="pi pi-map-marker" style="color:#00a86b;"></i><span>เลือกตำแหน่งและระบุสถานะ</span></h3>
                     <form id="confirm-location-form" novalidate>
-                        <div style="margin-bottom:1.1rem;">${renderLocationPicker({ id: 'confirm-location-picker', inputId: 'confirm_location_code', value: prefill, required: true, label: 'รหัสห้อง 3 หลัก (Room Code 111–145)', collapsible: false, startOpen: true })}</div>
+                        <div style="margin-bottom:1.1rem;">${renderLocationPicker({ id: 'confirm-location-picker', inputId: 'confirm_location_code', value: prefill, required: true, label: 'รหัสห้อง (Room Code 1–3)', collapsible: false, startOpen: true })}</div>
                         <div style="margin-bottom:1.25rem;">
                             <label for="help_details" style="display:block;font-weight:500;margin-bottom:0.35rem;color:#64748b;font-size:0.85rem;">ระบุอาการบาดเจ็บหรืออุปสรรค (เฉพาะกรณีขอความช่วยเหลือ SOS):</label>
                             <input type="text" id="help_details" class="form-control" value="${escapeHtml(userLoc ? userLoc.help_details : '')}" placeholder="เช่น บาดเจ็บที่ข้อเท้า, ประตูล็อค, มีควันหนาแน่น">
@@ -953,7 +953,7 @@
                         <div><label for="adm_incident_type" class="form-label">ประเภทเหตุการณ์:</label><select id="adm_incident_type" class="form-control"><option value="fire">อัคคีภัย / ไฟไหม้ (Fire)</option><option value="threat">บุคคลภายนอกคุกคาม (Active Threat)</option><option value="general_emergency">เหตุฉุกเฉินอื่น ๆ (General)</option></select></div>
                         <div><label for="adm_severity" class="form-label">ระดับความเร่งด่วน:</label><select id="adm_severity" class="form-control"><option value="emergency">ฉุกเฉินสูงสุด (Emergency - อพยพทันที)</option><option value="urgent" selected>เร่งด่วน (Urgent - ปฏิบัติตามคำสั่งการ)</option><option value="alert">แจ้งเตือนเฝ้าระวัง (Alert)</option></select></div>
                     </div>
-                    <div style="margin-bottom:0.85rem;"><label for="adm_location_code" class="form-label">จุดเกิดเหตุ (รหัส 3 หลัก 111–145) <span style="color:#ef4444;">*</span></label><input type="text" id="adm_location_code" class="form-control font-mono" required maxlength="3" pattern="1[1-4][1-5]" inputmode="numeric" placeholder="เช่น 123"></div>
+                    <div style="margin-bottom:0.85rem;"><label for="adm_location_code" class="form-label">จุดเกิดเหตุ (รหัสห้อง 1–3) <span style="color:#ef4444;">*</span></label><input type="text" id="adm_location_code" class="form-control font-mono" required maxlength="1" pattern="[1-3]" inputmode="numeric" placeholder="เช่น 1"></div>
                     <div style="margin-bottom:1.25rem;"><label for="adm_description" class="form-label">คำสั่งการและข้อความแจ้งเตือน:</label><textarea id="adm_description" class="form-control" rows="2" required placeholder="ระบุคำสั่งการ เช่น ให้อพยพทางบันไดหนีไฟทันที"></textarea></div>
                     <button type="submit" class="btn btn-danger" style="width:100%;"><i class="pi pi-volume-up"></i><span>ประกาศเหตุฉุกเฉินและส่งสัญญาณเตือนภัยทันที</span></button>
                 </form>
@@ -1002,11 +1002,11 @@
                 <span class="p-tag p-tag-secondary"><i class="pi pi-building"></i> อาคารเรียน 1</span>
             </div>
             <section id="add-room-section" class="safety-card">
-                <h3 style="margin:0 0 1rem;font-size:1.05rem;font-weight:700;">เพิ่มหรืออัปเดตห้องตามแผนที่จำลอง (111–145)</h3>
+                <h3 style="margin:0 0 1rem;font-size:1.05rem;font-weight:700;">เพิ่มหรืออัปเดตห้องตามแผนที่จำลอง (1–3)</h3>
                 <form id="upsert-room-form">
                     <div class="safety-form-grid-2" style="margin-bottom:0.75rem;">
-                        <div><label for="bld_floor_id" class="form-label">เลือกชั้นของอาคาร (ชั้น 1–4):</label><select id="bld_floor_id" class="form-control">${db.floors.map((f) => `<option value="${f.floor_id}">${escapeHtml(f.floor_name)}</option>`).join('')}</select></div>
-                        <div><label for="bld_room_code" class="form-label">รหัสพื้นที่ / ห้องตามแผนที่จำลอง (111–145):</label><select id="bld_room_code" class="form-control font-mono" required>${catalog.map((s) => `<option value="${s.room_code}">${s.room_code} — ชั้น ${s.floor_number} ห้อง ${s.room_number}${s.configured ? ` (${escapeHtml(s.room_name)})` : ''}</option>`).join('')}</select></div>
+                        <div><label for="bld_floor_id" class="form-label">เลือกชั้นของอาคาร (ชั้น 1):</label><select id="bld_floor_id" class="form-control">${db.floors.map((f) => `<option value="${f.floor_id}">${escapeHtml(f.floor_name)}</option>`).join('')}</select></div>
+                        <div><label for="bld_room_code" class="form-label">รหัสพื้นที่ / ห้องตามแผนที่จำลอง (1–3):</label><select id="bld_room_code" class="form-control font-mono" required>${catalog.map((s) => `<option value="${s.room_code}">${s.room_code} — ชั้น ${s.floor_number} ห้อง ${s.room_number}${s.configured ? ` (${escapeHtml(s.room_name)})` : ''}</option>`).join('')}</select></div>
                         <div><label for="bld_room_name" class="form-label">ชื่อห้องหรือจุด:</label><input type="text" id="bld_room_name" class="form-control" required placeholder="ห้องเรียน ม.1/1"></div>
                         <div><label for="bld_room_type" class="form-label">ประเภทพื้นที่:</label><select id="bld_room_type" class="form-control"><option value="classroom">ห้องเรียน (Classroom)</option><option value="lab">ห้องปฏิบัติการ (Lab)</option><option value="office">ห้องพักครู / สำนักงาน (Office)</option><option value="corridor">โถงทางเดิน (Corridor)</option><option value="staircase">บันไดหนีไฟ (Staircase)</option><option value="exit">ทางออกฉุกเฉิน (Emergency Exit)</option><option value="assembly_point">จุดรวมพล (Assembly Point)</option></select></div>
                     </div>
@@ -1241,8 +1241,8 @@
                 </div>
                 <form id="modal-report-form" style="padding:1.25rem;" novalidate>
                     <div style="margin-bottom:0.85rem;">
-                        <label for="modal_location_code" style="display:block;font-weight:600;font-size:0.88rem;color:#334155;margin-bottom:0.35rem;">รหัสห้อง (Room Code 111–145) <span style="color:#ef4444;">*</span></label>
-                        <input type="text" id="modal_location_code" inputmode="numeric" maxlength="3" pattern="1[1-4][1-5]" required placeholder="เช่น 123" class="form-control font-mono" style="font-size:1.05rem;font-weight:600;letter-spacing:0.1em;">
+                        <label for="modal_location_code" style="display:block;font-weight:600;font-size:0.88rem;color:#334155;margin-bottom:0.35rem;">รหัสห้อง (Room Code 1–3) <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="modal_location_code" inputmode="numeric" maxlength="1" pattern="[1-3]" required placeholder="เช่น 1" class="form-control font-mono" style="font-size:1.05rem;font-weight:600;letter-spacing:0.1em;">
                         <div id="modal_location_code_error" style="display:none;margin-top:0.35rem;font-size:0.8rem;font-weight:600;color:#ef4444;"></div>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;margin-bottom:0.85rem;">

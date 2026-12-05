@@ -135,7 +135,7 @@ class AuthRbacTest extends TestCase
     public function test_one_click_role_login_displays_exact_role_name_and_preserves_rbac(): void
     {
         $loginPage = $this->get('/login')->assertOk();
-        foreach (['super_admin', 'admin', 'staff', 'teacher', 'student'] as $role) {
+        foreach (['super_admin', 'admin', 'staff', 'user'] as $role) {
             $loginPage->assertSee('data-role-login="' . $role . '"', false);
         }
 
@@ -146,8 +146,7 @@ class AuthRbacTest extends TestCase
             'super_admin' => 'super_admin1',
             'admin' => 'admin1',
             'staff' => 'staff1',
-            'teacher' => 'teacher1',
-            'student' => 'student1',
+            'user' => 'student1',
         ];
 
         foreach ($dummyNames as $role => $dummyName) {
@@ -162,7 +161,7 @@ class AuthRbacTest extends TestCase
         }
 
         // RBAC enforcement preserved per selected role
-        $this->post('/login/role/student')->assertRedirect('/dashboard');
+        $this->post('/login/role/user')->assertRedirect('/dashboard');
         $this->get('/incidents')->assertStatus(403);
         $this->post('/logout');
 

@@ -38,20 +38,12 @@ class AuthController extends Controller
             'desc' => 'ติดตาม Rescue Monitor ดูตำแหน่งผู้ประสบเหตุ และเซนเซอร์',
             'accent' => '#0284c7',
         ],
-        'teacher' => [
-            'role_id' => 4,
-            'username' => 'teacher1',
-            'title' => 'teacher',
-            'thai' => 'ครู / บุคลากร',
-            'desc' => 'รับแจ้งเตือน ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
-            'accent' => '#d97706',
-        ],
-        'student' => [
+        'user' => [
             'role_id' => 4,
             'username' => 'student1',
-            'title' => 'student',
-            'thai' => 'นักเรียน',
-            'desc' => 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันความปลอดภัย และ SOS',
+            'title' => 'user',
+            'thai' => 'ผู้ใช้งานทั่วไป',
+            'desc' => 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
             'accent' => '#00a86b',
         ],
     ];

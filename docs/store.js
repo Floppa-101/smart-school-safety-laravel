@@ -1,8 +1,8 @@
 (function (globalScope) {
     'use strict';
 
-    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v2';
-    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v2';
+    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v3';
+    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v3';
 
     const QUICK_LOGIN_ROLES = {
         super_admin: {
@@ -29,20 +29,12 @@
             desc: 'ติดตาม Rescue Monitor ดูตำแหน่งผู้ประสบเหตุ และเซนเซอร์',
             accent: '#0284c7',
         },
-        teacher: {
-            role_id: 4,
-            username: 'teacher1',
-            title: 'teacher',
-            thai: 'ครู / บุคลากร',
-            desc: 'รับแจ้งเตือน ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
-            accent: '#d97706',
-        },
-        student: {
+        user: {
             role_id: 4,
             username: 'student1',
-            title: 'student',
-            thai: 'นักเรียน',
-            desc: 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันความปลอดภัย และ SOS',
+            title: 'user',
+            thai: 'ผู้ใช้งานทั่วไป',
+            desc: 'รับแจ้งเตือน ดูแผนผังหนีภัย ยืนยันตำแหน่ง แจ้งเหตุ และส่งสัญญาณ SOS',
             accent: '#00a86b',
         },
     };
@@ -140,32 +132,15 @@
                 { user_id: 8, username: 'student4', full_name: 'student4', role_id: 4, class_dept: 'นักเรียน ชั้น ม.5/2', phone: '081-111-0008', line_id: '@student4', status: 'active' },
             ],
             buildings: [
-                { building_id: 1, building_name: 'อาคารเรียน 1 (ทวีธาภิเศก 3 ชั้น)', code: 'BLD-1', description: 'อาคารเรียนหลัก ประกอบด้วยห้องเรียน ห้องปฏิบัติการ และจุดรวมพล' },
+                { building_id: 1, building_name: 'อาคารเรียน 1 (1 ชั้น · 3 ห้อง)', code: 'BLD-1', description: 'อาคารเรียนชั้นเดียว ประกอบด้วยห้องเรียนเรียงลำดับ 3 ห้อง (ห้อง 1–3)' },
             ],
             floors: [
-                { floor_id: 1, building_id: 1, floor_number: 1, floor_name: 'ชั้น 1 (โถงอาคารและห้องพักครู)' },
-                { floor_id: 2, building_id: 1, floor_number: 2, floor_name: 'ชั้น 2 (ห้องเรียนและห้องปฏิบัติการวิทยาศาสตร์)' },
-                { floor_id: 3, building_id: 1, floor_number: 3, floor_name: 'ชั้น 3 (ห้องคอมพิวเตอร์และห้องเรียน)' },
-                { floor_id: 4, building_id: 1, floor_number: 4, floor_name: 'ชั้น 4 (ห้องเรียนและพื้นที่กิจกรรม)' },
+                { floor_id: 1, building_id: 1, floor_number: 1, floor_name: 'ชั้น 1 (ห้อง 1–3)' },
             ],
             rooms: [
-                { room_id: 1, floor_id: 1, room_code: 'B1-F1-R101', room_name: 'ห้องเรียน 101 (ม.1/1)', room_type: 'classroom', map_position_x: 50, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 2, floor_id: 1, room_code: 'B1-F1-R102', room_name: 'ห้องเรียน 102 (ม.1/2)', room_type: 'classroom', map_position_x: 170, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 3, floor_id: 1, room_code: 'B1-F1-OFF1', room_name: 'ห้องพักครู / บริหาร', room_type: 'office', map_position_x: 290, map_position_y: 40, width: 130, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 4, floor_id: 1, room_code: 'B1-F1-COR1', room_name: 'โถงทางเดิน ชั้น 1', room_type: 'corridor', map_position_x: 50, map_position_y: 120, width: 370, height: 40, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 5, floor_id: 1, room_code: 'B1-F1-ST1', room_name: 'บันไดหลัก ชั้น 1', room_type: 'staircase', map_position_x: 430, map_position_y: 40, width: 60, height: 120, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 6, floor_id: 1, room_code: 'B1-F1-EXT1', room_name: 'ทางออกฉุกเฉินประตูหน้า', room_type: 'exit', map_position_x: 50, map_position_y: 170, width: 100, height: 45, is_exit: 1, is_assembly_point: 0 },
-                { room_id: 7, floor_id: 1, room_code: 'B1-F1-ASM1', room_name: 'จุดรวมพล (ลานกิจกรรมกลางแจ้ง)', room_type: 'assembly_point', map_position_x: 200, map_position_y: 170, width: 220, height: 50, is_exit: 1, is_assembly_point: 1 },
-                { room_id: 8, floor_id: 2, room_code: 'B1-F2-R201', room_name: 'ห้องเรียน 201 (ม.2/1)', room_type: 'classroom', map_position_x: 50, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 9, floor_id: 2, room_code: 'B1-F2-R202', room_name: 'ห้องเรียน 202 (ม.2/2)', room_type: 'classroom', map_position_x: 170, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 10, floor_id: 2, room_code: 'B1-F2-SCI1', room_name: 'ห้องปฏิบัติการวิทยาศาสตร์', room_type: 'lab', map_position_x: 290, map_position_y: 40, width: 130, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 11, floor_id: 2, room_code: 'B1-F2-COR2', room_name: 'โถงทางเดิน ชั้น 2', room_type: 'corridor', map_position_x: 50, map_position_y: 120, width: 370, height: 40, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 12, floor_id: 2, room_code: 'B1-F2-ST2', room_name: 'บันไดหลัก ชั้น 2', room_type: 'staircase', map_position_x: 430, map_position_y: 40, width: 60, height: 120, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 13, floor_id: 3, room_code: 'B1-F3-R301', room_name: 'ห้องเรียน 301 (ม.3/1)', room_type: 'classroom', map_position_x: 50, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 14, floor_id: 3, room_code: 'B1-F3-R302', room_name: 'ห้องเรียน 302 (ม.3/2)', room_type: 'classroom', map_position_x: 170, map_position_y: 40, width: 110, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 15, floor_id: 3, room_code: 'B1-F3-CMP1', room_name: 'ห้องคอมพิวเตอร์และนวัตกรรม', room_type: 'lab', map_position_x: 290, map_position_y: 40, width: 130, height: 70, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 16, floor_id: 3, room_code: 'B1-F3-COR3', room_name: 'โถงทางเดิน ชั้น 3', room_type: 'corridor', map_position_x: 50, map_position_y: 120, width: 370, height: 40, is_exit: 0, is_assembly_point: 0 },
-                { room_id: 17, floor_id: 3, room_code: 'B1-F3-ST3', room_name: 'บันไดหลัก ชั้น 3', room_type: 'staircase', map_position_x: 430, map_position_y: 40, width: 60, height: 120, is_exit: 0, is_assembly_point: 0 },
+                { room_id: 1, floor_id: 1, room_code: '1', room_name: 'ห้อง 1', room_type: 'classroom', map_position_x: 50, map_position_y: 40, width: 140, height: 80, is_exit: 0, is_assembly_point: 0 },
+                { room_id: 2, floor_id: 1, room_code: '2', room_name: 'ห้อง 2', room_type: 'classroom', map_position_x: 210, map_position_y: 40, width: 140, height: 80, is_exit: 0, is_assembly_point: 0 },
+                { room_id: 3, floor_id: 1, room_code: '3', room_name: 'ห้อง 3', room_type: 'classroom', map_position_x: 370, map_position_y: 40, width: 140, height: 80, is_exit: 0, is_assembly_point: 0 },
             ],
             incidents: [],
             incident_locations: [],
@@ -184,7 +159,7 @@
             ],
             nextIds: {
                 users: 9,
-                rooms: 18,
+                rooms: 4,
                 incidents: 1,
                 responses: 1,
                 locations: 1,
@@ -199,6 +174,8 @@
         const _s = getStorage();
         _s.removeItem('ecims_schoolsafety_db_v1');
         _s.removeItem('ecims_schoolsafety_session_v1');
+        _s.removeItem('ecims_schoolsafety_db_v2');
+        _s.removeItem('ecims_schoolsafety_session_v2');
         const storage = getStorage();
         const raw = storage.getItem(DB_STORAGE_KEY);
         if (!raw) {
@@ -336,21 +313,21 @@
     }
 
     function isValidMapCode(code) {
-        return /^1[1-4][1-5]$/.test(String(code || '').trim());
+        return /^[1-3]$/.test(String(code || '').trim());
     }
 
     function resolveLocationCode(db, locationCode) {
-        const m = /^1([1-4])([1-5])$/.exec(String(locationCode || '').trim());
+        const m = /^([1-3])$/.exec(String(locationCode || '').trim());
         if (!m) return null;
 
-        const selectedFloor = Number(m[1]);
-        const selectedRoomIndex = Number(m[2]) - 1;
+        const selectedFloor = 1;
+        const selectedRoomIndex = Number(m[1]) - 1;
         const floor = db.floors.find((f) => Number(f.building_id) === 1 && Number(f.floor_number) === selectedFloor);
         const floorId = floor ? Number(floor.floor_id) : 1;
 
-        const exactRoom = db.rooms.find((r) => Number(r.floor_id) === floorId && r.room_code === locationCode);
+        const exactRoom = db.rooms.find((r) => Number(r.floor_id) === floorId && r.room_code === m[1]);
         let roomId = 1;
-        let roomName = `ห้อง ${m[2]}`;
+        let roomName = `ห้อง ${m[1]}`;
 
         if (exactRoom) {
             roomId = Number(exactRoom.room_id);
@@ -509,7 +486,7 @@
 
         const code = String(location_code || '').trim();
         if (!isValidMapCode(code)) {
-            return { ok: false, error: 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลัก (111–145)' };
+            return { ok: false, error: 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัสห้อง (1–3)' };
         }
         const desc = String(description || '').trim();
         if (!desc) {
@@ -693,7 +670,7 @@
             status = 'evacuated_off_campus';
         } else {
             if (!isValidMapCode(code)) {
-                return { ok: false, error: 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัส 3 หลักที่มีในแผนผัง (111–145)' };
+                return { ok: false, error: 'รหัสห้องไม่ถูกต้อง กรุณากรอกรหัสห้องที่มีในแผนผัง (1–3)' };
             }
             const resolved = resolveLocationCode(db, code);
             buildingId = resolved.building_id;
@@ -786,7 +763,7 @@
         const db = loadDb();
         const r = db.rooms.find((x) => Number(x.room_id) === roomId);
         const f = r ? db.floors.find((x) => Number(x.floor_id) === Number(r.floor_id)) : null;
-        const code = r && /^1[1-4][1-5]$/.test(r.room_code) ? r.room_code : `1${f ? f.floor_number : 1}1`;
+        const code = r && /^[1-3]$/.test(r.room_code) ? r.room_code : '1';
 
         if (action === 'trigger_sos') {
             return confirmLocation({
@@ -1087,12 +1064,12 @@
         });
 
         const catalog = [];
-        for (let fl = 1; fl <= 4; fl++) {
+        for (let fl = 1; fl <= 1; fl++) {
             const floorRow = floorByNum[fl];
             const floorId = floorRow ? Number(floorRow.floor_id) : fl;
             const floorName = floorRow ? floorRow.floor_name : `ชั้น ${fl}`;
-            for (let rm = 1; rm <= 5; rm++) {
-                const code = `1${fl}${rm}`;
+            for (let rm = 1; rm <= 3; rm++) {
+                const code = String(rm);
                 const existing = roomsByCode[code] || null;
                 catalog.push({
                     room_code: code,
@@ -1102,7 +1079,7 @@
                     floor_name: floorName,
                     room_number: rm,
                     room_id: existing ? Number(existing.room_id) : null,
-                    room_name: existing ? existing.room_name : `ห้อง ${code} (อาคาร 1 ชั้น ${fl})`,
+                    room_name: existing ? existing.room_name : `ห้อง ${code}`,
                     room_type: existing ? existing.room_type : 'classroom',
                     is_exit: existing ? Number(existing.is_exit) : 0,
                     is_assembly_point: existing ? Number(existing.is_assembly_point) : 0,
@@ -1121,17 +1098,14 @@
         const code = String(room_code || '').trim().toUpperCase();
         const name = String(room_name || '').trim();
         if (!isValidMapCode(code) || !name) {
-            return { ok: false, error: 'กรุณาระบุรหัสห้อง 111–145 และชื่อห้องให้ครบถ้วน' };
+            return { ok: false, error: 'กรุณาระบุรหัสห้อง 1–3 และชื่อห้องให้ครบถ้วน' };
         }
 
         const db = loadDb();
         const floor = db.floors.find(
             (f) => Number(f.floor_id) === Number(floor_id) && Number(f.building_id) === 1
         );
-        if (!floor) return { ok: false, error: 'กรุณาเลือกชั้นที่มีอยู่บนแผนที่จำลองเท่านั้น (ชั้น 1–4)' };
-        if (Number(code[1]) !== Number(floor.floor_number)) {
-            return { ok: false, error: `รหัสห้อง ${code} ไม่ตรงกับชั้น ${floor.floor_number} บนแผนที่จำลอง` };
-        }
+        if (!floor) return { ok: false, error: 'กรุณาเลือกชั้นที่มีอยู่บนแผนที่จำลองเท่านั้น (ชั้น 1)' };
 
         const existing = db.rooms.find((r) => r.room_code === code);
         if (existing) {
