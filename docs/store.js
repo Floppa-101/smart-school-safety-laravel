@@ -1,8 +1,8 @@
 (function (globalScope) {
     'use strict';
 
-    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v3';
-    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v3';
+    const DB_STORAGE_KEY = 'ecims_schoolsafety_db_v4';
+    const SESSION_STORAGE_KEY = 'ecims_schoolsafety_session_v4';
 
     const QUICK_LOGIN_ROLES = {
         super_admin: {
