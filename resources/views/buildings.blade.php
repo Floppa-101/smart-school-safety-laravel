@@ -70,10 +70,13 @@
 </section>
 
 <section id="rooms-table-section" class="safety-card">
-    <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">โครงสร้างห้องตามแผนที่จำลอง อาคาร 1 ({{ count($mapCatalog) }} พื้นที่)</h3>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+        <h3 style="margin: 0; font-size: 1.05rem;">โครงสร้างห้องตามแผนที่จำลอง อาคาร 1 ({{ count($mapCatalog) }} พื้นที่)</h3>
+        <span id="telemetry-live-status" class="p-tag p-tag-secondary" style="font-size: 0.78rem;">DHT11: กำลังเชื่อมต่อ...</span>
+    </div>
     <div class="table-responsive">
         <table class="tp-table" id="rooms-table">
-            <thead><tr><th>รหัส</th><th>ชั้น</th><th>ห้อง</th><th>ชื่อห้อง</th><th>ประเภท</th><th>คุณลักษณะ</th><th>สถานะเซนเซอร์ (IoT)</th></tr></thead>
+            <thead><tr><th>รหัส</th><th>ชั้น</th><th>ห้อง</th><th>ชื่อห้อง</th><th>ประเภท</th><th>คุณลักษณะ</th><th>อุณหภูมิ / ความชื้น (DHT11)</th><th>สถานะเซนเซอร์ (IoT)</th></tr></thead>
             <tbody>
                 @foreach ($mapCatalog as $rm)
                     @php
@@ -91,6 +94,9 @@
                             @if ($rm['is_exit']) <span class="p-tag p-tag-success">ทางออก</span> @endif
                             @if ($rm['is_assembly_point']) <span class="p-tag p-tag-info">จุดรวมพล</span> @endif
                             @if (!$rm['is_exit'] && !$rm['is_assembly_point']) - @endif
+                        </td>
+                        <td data-telemetry-room="{{ $rm['room_code'] }}">
+                            <span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">รอข้อมูล (A{{ $rm['room_code'] }})</span>
                         </td>
                         <td>
                             <span class="p-tag {{ $sState === 'online' ? 'p-tag-success' : 'p-tag-secondary' }}">{{ strtoupper($sState) }}</span>
@@ -112,3 +118,54 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    const endpoint = @json(route('api.hardware.status'));
+    const statusBadge = document.getElementById('telemetry-live-status');
+
+    function renderRoomTelemetry(roomCode, t) {
+        const cell = document.querySelector(`[data-telemetry-room="${roomCode}"]`);
+        if (!cell) return;
+        const key = (t && t.sensor_key) ? t.sensor_key : `A${roomCode}`;
+        if (!t || t.status === 'offline' || (t.temperature_c === null && t.humidity_pct === null && t.status !== 'err')) {
+            cell.innerHTML = `<span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">${key}: ออฟไลน์</span>`;
+            return;
+        }
+        if (t.status === 'err' || (t.temperature_c === null && t.humidity_pct === null)) {
+            cell.innerHTML = `<span class="p-tag p-tag-warning" style="font-size: 0.78rem;">${key}: ERR / ขัดข้อง</span>`;
+            return;
+        }
+        const tempStr = t.temperature_c !== null ? `${Number(t.temperature_c).toFixed(1)}°C` : '--';
+        const humStr = t.humidity_pct !== null ? `${Number(t.humidity_pct).toFixed(0)}%` : '--';
+        const tempTagClass = (t.temperature_c !== null && Number(t.temperature_c) >= 45) ? 'p-tag-danger' : 'p-tag-info';
+        cell.innerHTML = `<span class="p-tag ${tempTagClass}" style="font-size: 0.78rem; margin-right: 4px;">${tempStr}</span>`
+            + `<span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">RH ${humStr}</span>`;
+    }
+
+    async function pollTelemetry() {
+        try {
+            const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+            rooms.forEach((rm) => renderRoomTelemetry(String(rm.room_code), rm.telemetry || null));
+            if (statusBadge) {
+                const updatedAt = data.telemetry && data.telemetry.updated_at ? new Date(data.telemetry.updated_at).toLocaleTimeString('th-TH') : null;
+                statusBadge.className = updatedAt ? 'p-tag p-tag-success' : 'p-tag p-tag-secondary';
+                statusBadge.textContent = updatedAt ? `DHT11 Live • ${updatedAt}` : 'DHT11: รอสัญญาณจาก Bridge';
+            }
+        } catch (err) {
+            if (statusBadge) {
+                statusBadge.className = 'p-tag p-tag-warning';
+                statusBadge.textContent = 'DHT11: ไม่สามารถเชื่อมต่อ API';
+            }
+        }
+    }
+
+    pollTelemetry();
+    setInterval(pollTelemetry, 1500);
+})();
+</script>
+@endpush

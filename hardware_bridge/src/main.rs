@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serialport::{SerialPort, SerialPortType};
 use std::env;
 use std::io::{self, BufRead, Read};
@@ -33,11 +33,21 @@ struct HardwareTriggerResponse {
     incident_id: Option<u64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+struct RoomTelemetry {
+    sensor_key: String,
+    room_code: String,
+    temperature_c: Option<f64>,
+    humidity_pct: Option<f64>,
+    status: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 enum SerialEvent {
     Trigger,
     StateAlert,
     StateNormal,
+    Telemetry(Vec<RoomTelemetry>),
     Other,
 }
 
@@ -48,6 +58,50 @@ enum SyncAction {
     SendAlert,
 }
 
+fn parse_metric(val: &str) -> Option<f64> {
+    let t = val.trim();
+    if t.is_empty() || t.eq_ignore_ascii_case("ERR") || t.eq_ignore_ascii_case("NAN") {
+        return None;
+    }
+    t.parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+fn parse_telemetry_line(trimmed: &str) -> Option<Vec<RoomTelemetry>> {
+    let payload = trimmed
+        .strip_prefix("TEMP:")
+        .or_else(|| trimmed.strip_prefix("temp:"))?;
+
+    let mut pairs: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for part in payload.split(',') {
+        if let Some((k, v)) = part.split_once('=') {
+            let key = k.trim().to_ascii_uppercase();
+            if !key.is_empty() {
+                pairs.insert(key, v.trim().to_string());
+            }
+        }
+    }
+
+    if !pairs.contains_key("A1") && !pairs.contains_key("A2") && !pairs.contains_key("A3") {
+        return None;
+    }
+
+    let slots = [("A1", "HUM1", "1"), ("A2", "HUM2", "2"), ("A3", "HUM3", "3")];
+    let mut readings = Vec::with_capacity(3);
+    for (temp_key, hum_key, room_code) in slots {
+        let temp = pairs.get(temp_key).and_then(|v| parse_metric(v));
+        let hum = pairs.get(hum_key).and_then(|v| parse_metric(v));
+        let status = if temp.is_some() || hum.is_some() { "ok" } else { "err" };
+        readings.push(RoomTelemetry {
+            sensor_key: temp_key.to_string(),
+            room_code: room_code.to_string(),
+            temperature_c: temp,
+            humidity_pct: hum,
+            status: status.to_string(),
+        });
+    }
+    Some(readings)
+}
+
 fn parse_serial_line(line: &str) -> SerialEvent {
     let trimmed = line.trim();
     if trimmed.eq_ignore_ascii_case("EVENT:TRIGGER") || trimmed.eq_ignore_ascii_case("TRIGGER") {
@@ -56,6 +110,8 @@ fn parse_serial_line(line: &str) -> SerialEvent {
         SerialEvent::StateAlert
     } else if trimmed.eq_ignore_ascii_case("STATE:NORMAL") {
         SerialEvent::StateNormal
+    } else if let Some(readings) = parse_telemetry_line(trimmed) {
+        SerialEvent::Telemetry(readings)
     } else {
         SerialEvent::Other
     }
@@ -174,6 +230,20 @@ fn post_trigger(agent: &ureq::Agent, cfg: &Config) -> Result<HardwareTriggerResp
         .map_err(|e| e.to_string())
 }
 
+fn post_telemetry(agent: &ureq::Agent, cfg: &Config, readings: &[RoomTelemetry]) -> Result<(), String> {
+    let endpoint = format!("{}/api/hardware/telemetry", cfg.url);
+    let mut req = agent.post(&endpoint);
+    if let Some(tok) = &cfg.token {
+        req = req.set("X-Hardware-Token", tok);
+    }
+    req.send_json(serde_json::json!({
+        "device_id": "ARDUINO-MEGA-2560",
+        "readings": readings,
+    }))
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn send_serial_cmd(port: &mut dyn SerialPort, cmd: &[u8]) -> io::Result<()> {
     port.write_all(cmd)?;
     port.flush()
@@ -224,6 +294,13 @@ fn run_mock_mode(agent: &ureq::Agent, cfg: &Config) {
                 }
                 SerialEvent::StateAlert => arduino_alert = true,
                 SerialEvent::StateNormal => arduino_alert = false,
+                SerialEvent::Telemetry(readings) => {
+                    if let Err(e) = post_telemetry(agent, cfg, &readings) {
+                        eprintln!("[BRIDGE:MOCK] Telemetry POST failed: {}", e);
+                    } else {
+                        println!("[BRIDGE:MOCK] Telemetry POST ok ({} sensors)", readings.len());
+                    }
+                }
                 SerialEvent::Other => {}
             }
         }
@@ -330,13 +407,28 @@ fn run_serial_session(agent: &ureq::Agent, cfg: &Config, port_name: &str) -> Res
                                     arduino_alert = false;
                                     println!("[BRIDGE] Arduino -> STATE:NORMAL");
                                 }
+                                SerialEvent::Telemetry(readings) => {
+                                    if let Err(e) = post_telemetry(agent, cfg, &readings) {
+                                        eprintln!("[BRIDGE] Telemetry POST failed: {}", e);
+                                    } else {
+                                        let summary: Vec<String> = readings
+                                            .iter()
+                                            .map(|r| match (r.temperature_c, r.humidity_pct) {
+                                                (Some(t), Some(h)) => format!("{}={:.1}C/{:.0}%", r.sensor_key, t, h),
+                                                (Some(t), None) => format!("{}={:.1}C", r.sensor_key, t),
+                                                _ => format!("{}=ERR", r.sensor_key),
+                                            })
+                                            .collect();
+                                        println!("[BRIDGE] Telemetry -> {}", summary.join(" "));
+                                    }
+                                }
                                 SerialEvent::Other => {
                                     println!("[BRIDGE] Arduino -> {}", line_buf.trim());
                                 }
                             }
                             line_buf.clear();
                         }
-                    } else if line_buf.len() < 128 {
+                    } else if line_buf.len() < 256 {
                         line_buf.push(b as char);
                     }
                 }
@@ -448,6 +540,29 @@ mod tests {
         assert_eq!(parse_serial_line("STATE:ALERT\n"), SerialEvent::StateAlert);
         assert_eq!(parse_serial_line("STATE:NORMAL"), SerialEvent::StateNormal);
         assert_eq!(parse_serial_line("DEBUG:HELLO"), SerialEvent::Other);
+    }
+
+    #[test]
+    fn parses_dht11_telemetry_with_err_gracefully() {
+        let ev = parse_serial_line("TEMP:A1=28.4,HUM1=62.0,A2=ERR,HUM2=ERR,A3=29.1,HUM3=58.5\r\n");
+        match ev {
+            SerialEvent::Telemetry(readings) => {
+                assert_eq!(readings.len(), 3);
+                assert_eq!(readings[0].room_code, "1");
+                assert_eq!(readings[0].temperature_c, Some(28.4));
+                assert_eq!(readings[0].humidity_pct, Some(62.0));
+                assert_eq!(readings[0].status, "ok");
+                assert_eq!(readings[1].room_code, "2");
+                assert_eq!(readings[1].temperature_c, None);
+                assert_eq!(readings[1].humidity_pct, None);
+                assert_eq!(readings[1].status, "err");
+                assert_eq!(readings[2].room_code, "3");
+                assert_eq!(readings[2].temperature_c, Some(29.1));
+                assert_eq!(readings[2].humidity_pct, Some(58.5));
+                assert_eq!(readings[2].status, "ok");
+            }
+            other => panic!("expected Telemetry, got {:?}", other),
+        }
     }
 
     #[test]

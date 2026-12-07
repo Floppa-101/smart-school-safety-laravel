@@ -81,5 +81,6 @@ Route::prefix('api')->group(function () {
     Route::post('/sensor', [SensorApiController::class, 'handle'])->name('api.sensor');
     Route::get('/hardware/status', [HardwareApiController::class, 'status'])->name('api.hardware.status');
     Route::post('/hardware/trigger', [HardwareApiController::class, 'trigger'])->name('api.hardware.trigger');
+    Route::post('/hardware/telemetry', [HardwareApiController::class, 'telemetry'])->name('api.hardware.telemetry');
     Route::post('/hardware/reset', [HardwareApiController::class, 'reset'])->name('api.hardware.reset');
 });

@@ -13,6 +13,7 @@ use App\Services\SpatialRiskEngineService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class HardwareApiController extends Controller
 {
@@ -21,6 +22,8 @@ class HardwareApiController extends Controller
         protected LocationDataflowService $locations,
         protected SpatialRiskEngineService $riskEngine
     ) {}
+
+    protected const TELEMETRY_CACHE_KEY = 'hardware.telemetry.latest';
 
     protected function verifyHardwareToken(Request $request): bool
     {
@@ -43,6 +46,10 @@ class HardwareApiController extends Controller
         $risk = $this->riskEngine->evaluateSafetyGraph($incidentId);
         $zones = $risk['zones'] ?? [];
 
+        $cachedTelemetry = Cache::get(self::TELEMETRY_CACHE_KEY);
+        $telemetryReadings = is_array($cachedTelemetry['readings'] ?? null) ? $cachedTelemetry['readings'] : [];
+        $telemetryUpdatedAt = isset($cachedTelemetry['updated_at']) ? (string) $cachedTelemetry['updated_at'] : null;
+
         $catalog = $this->locations->getSimulatedMapCatalog();
         $rooms = [];
         foreach ($catalog as $slot) {
@@ -52,11 +59,23 @@ class HardwareApiController extends Controller
                 ? 'danger'
                 : ($rawZone === 'warning' || $rawZone === 'sensor_offline' ? $rawZone : 'normal');
 
+            $roomCode = (string) $slot['room_code'];
+            $sensorKey = 'A' . $roomCode;
+            $tReading = $telemetryReadings[$roomCode] ?? null;
+
             $rooms[] = [
                 'room_id' => $rid,
-                'room_code' => (string) $slot['room_code'],
+                'room_code' => $roomCode,
                 'room_name' => (string) $slot['room_name'],
                 'zone_status' => $status,
+                'telemetry' => is_array($tReading) ? $tReading : [
+                    'sensor_key' => $sensorKey,
+                    'room_code' => $roomCode,
+                    'temperature_c' => null,
+                    'humidity_pct' => null,
+                    'status' => 'offline',
+                    'updated_at' => null,
+                ],
             ];
         }
 
@@ -73,6 +92,65 @@ class HardwareApiController extends Controller
             'state_signature' => $stateSignature,
             'incident' => $activeIncident,
             'rooms' => $rooms,
+            'telemetry' => [
+                'updated_at' => $telemetryUpdatedAt,
+                'readings' => $telemetryReadings,
+            ],
+        ])->header('Access-Control-Allow-Origin', '*');
+    }
+
+    public function telemetry(Request $request): JsonResponse
+    {
+        if (!$this->verifyHardwareToken($request)) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized hardware token'], 401);
+        }
+
+        $rawReadings = $request->input('readings');
+        if (!is_array($rawReadings)) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid readings payload'], 422);
+        }
+
+        $nowIso = now()->toIso8601String();
+        $normalized = [];
+        $sensorMap = ['A1' => '1', 'A2' => '2', 'A3' => '3'];
+
+        foreach ($rawReadings as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $sensorKey = strtoupper(trim((string) ($item['sensor_key'] ?? '')));
+            $roomCode = trim((string) ($item['room_code'] ?? ($sensorMap[$sensorKey] ?? '')));
+            if (!in_array($roomCode, ['1', '2', '3'], true)) {
+                continue;
+            }
+            if ($sensorKey === '') {
+                $sensorKey = 'A' . $roomCode;
+            }
+
+            $temp = is_numeric($item['temperature_c'] ?? null) ? round((float) $item['temperature_c'], 1) : null;
+            $hum = is_numeric($item['humidity_pct'] ?? null) ? round((float) $item['humidity_pct'], 1) : null;
+            $status = ($temp !== null || $hum !== null) ? 'ok' : 'err';
+
+            $normalized[$roomCode] = [
+                'sensor_key' => $sensorKey,
+                'room_code' => $roomCode,
+                'temperature_c' => $temp,
+                'humidity_pct' => $hum,
+                'status' => $status,
+                'updated_at' => $nowIso,
+            ];
+        }
+
+        Cache::put(self::TELEMETRY_CACHE_KEY, [
+            'device_id' => SecurityHelper::sanitizeString((string) $request->input('device_id', 'ARDUINO-MEGA-2560'), 80),
+            'updated_at' => $nowIso,
+            'readings' => $normalized,
+        ], now()->addMinutes(5));
+
+        return response()->json([
+            'status' => 'success',
+            'updated_at' => $nowIso,
+            'readings' => $normalized,
         ]);
     }
 

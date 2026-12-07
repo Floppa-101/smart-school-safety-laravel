@@ -990,6 +990,7 @@
                     <td>${escapeHtml(rm.room_name)}</td>
                     <td>${escapeHtml(rm.room_type)}</td>
                     <td>${rm.is_exit ? '<span class="p-tag p-tag-success">ทางออก</span> ' : ''}${rm.is_assembly_point ? '<span class="p-tag p-tag-info">จุดรวมพล</span>' : ''}${!rm.is_exit && !rm.is_assembly_point ? '-' : ''}</td>
+                    <td data-telemetry-room="${escapeHtml(rm.room_code)}"><span class="p-tag p-tag-secondary" style="font-size:0.78rem;">รอข้อมูล (A${escapeHtml(rm.room_code)})</span></td>
                     <td><span class="p-tag ${sState === 'online' ? 'p-tag-success' : 'p-tag-secondary'}">${escapeHtml(sState.toUpperCase())}</span>
                         ${rid > 0 ? `<button type="button" data-bld-sensor="${rid}" data-bld-next="${sState === 'online' ? 'fault' : 'online'}" class="btn btn-outline" style="padding:2px 8px;font-size:0.72rem;min-height:26px;margin-left:0.35rem;">${sState === 'online' ? 'แจ้งขัดข้อง' : 'รีเซ็ตปกติ'}</button>` : ''}
                     </td>
@@ -1018,8 +1019,11 @@
                 </form>
             </section>
             <section id="rooms-table-section" class="safety-card">
-                <h3 style="margin:0 0 1rem;font-size:1.05rem;">โครงสร้างห้องตามแผนที่จำลอง อาคาร 1 (${catalog.length} พื้นที่)</h3>
-                <div class="table-responsive"><table class="tp-table"><thead><tr><th>รหัส</th><th>ชั้น</th><th>ห้อง</th><th>ชื่อห้อง</th><th>ประเภท</th><th>คุณลักษณะ</th><th>สถานะเซนเซอร์ (IoT)</th></tr></thead><tbody>${rows}</tbody></table></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+                    <h3 style="margin:0;font-size:1.05rem;">โครงสร้างห้องตามแผนที่จำลอง อาคาร 1 (${catalog.length} พื้นที่)</h3>
+                    <span id="telemetry-live-status" class="p-tag p-tag-secondary" style="font-size:0.78rem;">DHT11: กำลังเชื่อมต่อ...</span>
+                </div>
+                <div class="table-responsive"><table class="tp-table" id="rooms-table"><thead><tr><th>รหัส</th><th>ชั้น</th><th>ห้อง</th><th>ชื่อห้อง</th><th>ประเภท</th><th>คุณลักษณะ</th><th>อุณหภูมิ / ความชื้น (DHT11)</th><th>สถานะเซนเซอร์ (IoT)</th></tr></thead><tbody>${rows}</tbody></table></div>
             </section>`;
     }
 
@@ -1592,6 +1596,7 @@
                     render();
                 });
             });
+            startBuildingsTelemetryPoll();
         }
 
         if (pagePath === 'users') {
@@ -1624,7 +1629,73 @@
         }
     }
 
+    let buildingsTelemetryTimer = null;
+
+    function stopBuildingsTelemetryPoll() {
+        if (buildingsTelemetryTimer !== null) {
+            clearInterval(buildingsTelemetryTimer);
+            buildingsTelemetryTimer = null;
+        }
+    }
+
+    function getHardwareStatusUrl() {
+        if (window.SAFETY_API_BASE) {
+            return String(window.SAFETY_API_BASE).replace(/\/$/, '') + '/api/hardware/status';
+        }
+        const host = window.location.hostname;
+        if (host === '127.0.0.1' || host === 'localhost') {
+            return 'http://127.0.0.1:8000/api/hardware/status';
+        }
+        return 'http://127.0.0.1:8000/api/hardware/status';
+    }
+
+    function renderBuildingsTelemetryCell(roomCode, t) {
+        const cell = document.querySelector(`[data-telemetry-room="${roomCode}"]`);
+        if (!cell) return;
+        const key = (t && t.sensor_key) ? t.sensor_key : `A${roomCode}`;
+        if (!t || t.status === 'offline' || (t.temperature_c === null && t.humidity_pct === null && t.status !== 'err')) {
+            cell.innerHTML = `<span class="p-tag p-tag-secondary" style="font-size:0.78rem;">${escapeHtml(key)}: ออฟไลน์</span>`;
+            return;
+        }
+        if (t.status === 'err' || (t.temperature_c === null && t.humidity_pct === null)) {
+            cell.innerHTML = `<span class="p-tag p-tag-warning" style="font-size:0.78rem;">${escapeHtml(key)}: ERR / ขัดข้อง</span>`;
+            return;
+        }
+        const tempStr = t.temperature_c !== null ? `${Number(t.temperature_c).toFixed(1)}°C` : '--';
+        const humStr = t.humidity_pct !== null ? `${Number(t.humidity_pct).toFixed(0)}%` : '--';
+        const tempTagClass = (t.temperature_c !== null && Number(t.temperature_c) >= 45) ? 'p-tag-danger' : 'p-tag-info';
+        cell.innerHTML = `<span class="p-tag ${tempTagClass}" style="font-size:0.78rem;margin-right:4px;">${escapeHtml(tempStr)}</span>`
+            + `<span class="p-tag p-tag-secondary" style="font-size:0.78rem;">RH ${escapeHtml(humStr)}</span>`;
+    }
+
+    function startBuildingsTelemetryPoll() {
+        stopBuildingsTelemetryPoll();
+        const poll = async () => {
+            const badge = document.getElementById('telemetry-live-status');
+            if (!badge) {
+                stopBuildingsTelemetryPoll();
+                return;
+            }
+            try {
+                const res = await fetch(getHardwareStatusUrl(), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+                rooms.forEach((rm) => renderBuildingsTelemetryCell(String(rm.room_code), rm.telemetry || null));
+                const updatedAt = data.telemetry && data.telemetry.updated_at ? new Date(data.telemetry.updated_at).toLocaleTimeString('th-TH') : null;
+                badge.className = updatedAt ? 'p-tag p-tag-success' : 'p-tag p-tag-secondary';
+                badge.textContent = updatedAt ? `DHT11 Live • ${updatedAt}` : 'DHT11: รอสัญญาณจาก Bridge';
+            } catch (_err) {
+                badge.className = 'p-tag p-tag-secondary';
+                badge.textContent = 'DHT11: ออฟไลน์ (Local Bridge)';
+            }
+        };
+        poll();
+        buildingsTelemetryTimer = setInterval(poll, 1500);
+    }
+
     function render() {
+        stopBuildingsTelemetryPoll();
         const user = store.getCurrentUser();
         const route = getRoute();
 
