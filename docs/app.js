@@ -990,7 +990,7 @@
                     <td>${escapeHtml(rm.room_name)}</td>
                     <td>${escapeHtml(rm.room_type)}</td>
                     <td>${rm.is_exit ? '<span class="p-tag p-tag-success">ทางออก</span> ' : ''}${rm.is_assembly_point ? '<span class="p-tag p-tag-info">จุดรวมพล</span>' : ''}${!rm.is_exit && !rm.is_assembly_point ? '-' : ''}</td>
-                    <td data-telemetry-room="${escapeHtml(rm.room_code)}"><span class="p-tag p-tag-secondary" style="font-size:0.78rem;">รอข้อมูล (A${escapeHtml(rm.room_code)})</span></td>
+                    <td data-telemetry-room="${escapeHtml(rm.room_code)}"><span class="p-tag p-tag-secondary" style="font-size:0.78rem;">รอข้อมูล (A${Math.max(0, Number(rm.room_code) - 1)})</span></td>
                     <td><span class="p-tag ${sState === 'online' ? 'p-tag-success' : 'p-tag-secondary'}">${escapeHtml(sState.toUpperCase())}</span>
                         ${rid > 0 ? `<button type="button" data-bld-sensor="${rid}" data-bld-next="${sState === 'online' ? 'fault' : 'online'}" class="btn btn-outline" style="padding:2px 8px;font-size:0.72rem;min-height:26px;margin-left:0.35rem;">${sState === 'online' ? 'แจ้งขัดข้อง' : 'รีเซ็ตปกติ'}</button>` : ''}
                     </td>
@@ -1652,7 +1652,7 @@
     function renderBuildingsTelemetryCell(roomCode, t) {
         const cell = document.querySelector(`[data-telemetry-room="${roomCode}"]`);
         if (!cell) return;
-        const key = (t && t.sensor_key) ? t.sensor_key : `A${roomCode}`;
+        const key = (t && t.sensor_key) ? t.sensor_key : `A${Math.max(0, Number(roomCode) - 1)}`;
         if (!t || t.status === 'offline' || (t.temperature_c === null && t.humidity_pct === null && t.status !== 'err')) {
             cell.innerHTML = `<span class="p-tag p-tag-secondary" style="font-size:0.78rem;">${escapeHtml(key)}: ออฟไลน์</span>`;
             return;

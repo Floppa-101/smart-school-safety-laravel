@@ -96,7 +96,7 @@
                             @if (!$rm['is_exit'] && !$rm['is_assembly_point']) - @endif
                         </td>
                         <td data-telemetry-room="{{ $rm['room_code'] }}">
-                            <span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">รอข้อมูล (A{{ $rm['room_code'] }})</span>
+                            <span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">รอข้อมูล (A{{ max(0, ((int) $rm['room_code']) - 1) }})</span>
                         </td>
                         <td>
                             <span class="p-tag {{ $sState === 'online' ? 'p-tag-success' : 'p-tag-secondary' }}">{{ strtoupper($sState) }}</span>
@@ -128,7 +128,7 @@
     function renderRoomTelemetry(roomCode, t) {
         const cell = document.querySelector(`[data-telemetry-room="${roomCode}"]`);
         if (!cell) return;
-        const key = (t && t.sensor_key) ? t.sensor_key : `A${roomCode}`;
+        const key = (t && t.sensor_key) ? t.sensor_key : `A${Math.max(0, Number(roomCode) - 1)}`;
         if (!t || t.status === 'offline' || (t.temperature_c === null && t.humidity_pct === null && t.status !== 'err')) {
             cell.innerHTML = `<span class="p-tag p-tag-secondary" style="font-size: 0.78rem;">${key}: ออฟไลน์</span>`;
             return;

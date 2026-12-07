@@ -60,7 +60,7 @@ class HardwareApiController extends Controller
                 : ($rawZone === 'warning' || $rawZone === 'sensor_offline' ? $rawZone : 'normal');
 
             $roomCode = (string) $slot['room_code'];
-            $sensorKey = 'A' . $roomCode;
+            $sensorKey = 'A' . max(0, ((int) $roomCode) - 1);
             $tReading = $telemetryReadings[$roomCode] ?? null;
 
             $rooms[] = [
@@ -112,7 +112,7 @@ class HardwareApiController extends Controller
 
         $nowIso = now()->toIso8601String();
         $normalized = [];
-        $sensorMap = ['A1' => '1', 'A2' => '2', 'A3' => '3'];
+        $sensorMap = ['A0' => '1', 'A1' => '2', 'A2' => '3'];
 
         foreach ($rawReadings as $item) {
             if (!is_array($item)) {
@@ -124,7 +124,7 @@ class HardwareApiController extends Controller
                 continue;
             }
             if ($sensorKey === '') {
-                $sensorKey = 'A' . $roomCode;
+                $sensorKey = 'A' . max(0, ((int) $roomCode) - 1);
             }
 
             $temp = is_numeric($item['temperature_c'] ?? null) ? round((float) $item['temperature_c'], 1) : null;

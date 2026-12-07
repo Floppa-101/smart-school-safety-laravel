@@ -80,16 +80,22 @@ fn parse_telemetry_line(trimmed: &str) -> Option<Vec<RoomTelemetry>> {
             }
         }
     }
-
-    if !pairs.contains_key("A1") && !pairs.contains_key("A2") && !pairs.contains_key("A3") {
+    if !pairs.contains_key("A0") && !pairs.contains_key("A1") && !pairs.contains_key("A2") {
         return None;
     }
 
-    let slots = [("A1", "HUM1", "1"), ("A2", "HUM2", "2"), ("A3", "HUM3", "3")];
+    let slots = [
+        ("A0", "HUM0", "HUM1", "1"),
+        ("A1", "HUM1", "HUM2", "2"),
+        ("A2", "HUM2", "HUM3", "3"),
+    ];
     let mut readings = Vec::with_capacity(3);
-    for (temp_key, hum_key, room_code) in slots {
+    for (temp_key, hum_key, hum_alt, room_code) in slots {
         let temp = pairs.get(temp_key).and_then(|v| parse_metric(v));
-        let hum = pairs.get(hum_key).and_then(|v| parse_metric(v));
+        let hum = pairs
+            .get(hum_key)
+            .or_else(|| if !pairs.contains_key("HUM0") { pairs.get(hum_alt) } else { None })
+            .and_then(|v| parse_metric(v));
         let status = if temp.is_some() || hum.is_some() { "ok" } else { "err" };
         readings.push(RoomTelemetry {
             sensor_key: temp_key.to_string(),
@@ -544,18 +550,21 @@ mod tests {
 
     #[test]
     fn parses_dht11_telemetry_with_err_gracefully() {
-        let ev = parse_serial_line("TEMP:A1=28.4,HUM1=62.0,A2=ERR,HUM2=ERR,A3=29.1,HUM3=58.5\r\n");
+        let ev = parse_serial_line("TEMP:A0=28.4,HUM0=62.0,A1=ERR,HUM1=ERR,A2=29.1,HUM2=58.5\r\n");
         match ev {
             SerialEvent::Telemetry(readings) => {
                 assert_eq!(readings.len(), 3);
+                assert_eq!(readings[0].sensor_key, "A0");
                 assert_eq!(readings[0].room_code, "1");
                 assert_eq!(readings[0].temperature_c, Some(28.4));
                 assert_eq!(readings[0].humidity_pct, Some(62.0));
                 assert_eq!(readings[0].status, "ok");
+                assert_eq!(readings[1].sensor_key, "A1");
                 assert_eq!(readings[1].room_code, "2");
                 assert_eq!(readings[1].temperature_c, None);
                 assert_eq!(readings[1].humidity_pct, None);
                 assert_eq!(readings[1].status, "err");
+                assert_eq!(readings[2].sensor_key, "A2");
                 assert_eq!(readings[2].room_code, "3");
                 assert_eq!(readings[2].temperature_c, Some(29.1));
                 assert_eq!(readings[2].humidity_pct, Some(58.5));
