@@ -35,7 +35,7 @@ class SensorApiController extends Controller
             if ($roomId <= 0 && $roomCode !== '') {
                 $roomId = (int) (Room::query()->where('room_code', $roomCode)->value('room_id') ?? 0);
             }
-            if ($roomId <= 0) {
+            if ($roomId <= 0 || !Room::query()->where('room_id', $roomId)->exists()) {
                 return response()->json(['status' => 'error', 'message' => 'Invalid room'], 404);
             }
 

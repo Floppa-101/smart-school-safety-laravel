@@ -68,6 +68,10 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'ไม่พบบัญชีผู้ใช้งาน']);
         }
 
+        if ((int) $target->role_id === 1 && !$request->user()->hasRole('super_admin')) {
+            return back()->withErrors(['user' => 'คุณไม่มีสิทธิ์เปลี่ยนสถานะบัญชีระดับ Super Admin']);
+        }
+
         $target->update(['status' => $newStatus]);
         ActivityLogger::log('USER_STATUS_CHANGE', "เปลี่ยนสถานะผู้ใช้ ID {$targetUserId} เป็น {$newStatus}", $actorId);
 

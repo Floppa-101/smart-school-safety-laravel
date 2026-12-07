@@ -253,7 +253,7 @@
     <a href="{{ route('notifications') }}" class="safety-dock-item {{ request()->routeIs('notifications') ? 'active' : '' }}">
         <i class="pi pi-bell"></i><span>แจ้งเตือน</span>
     </a>
-    @if ($isAdminOrStaff)
+    @if ($canResolveEmergency)
         <a href="{{ route('incidents.index') }}" class="safety-dock-item {{ request()->routeIs('incidents.index') ? 'active' : '' }}">
             <i class="pi pi-shield"></i><span>จัดการเหตุ</span>
         </a>

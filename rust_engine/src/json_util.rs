@@ -28,11 +28,23 @@ impl JsonVal {
     }
 
     pub fn as_u32(&self) -> Option<u32> {
-        self.as_f64().map(|n| n as u32)
+        self.as_f64().and_then(|n| {
+            if n.is_finite() && n >= 0.0 && n <= u32::MAX as f64 {
+                Some(n as u32)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn as_i32(&self) -> Option<i32> {
-        self.as_f64().map(|n| n as i32)
+        self.as_f64().and_then(|n| {
+            if n.is_finite() && n >= i32::MIN as f64 && n <= i32::MAX as f64 {
+                Some(n as i32)
+            } else {
+                None
+            }
+        })
     }
 
     pub fn as_bool(&self) -> Option<bool> {
@@ -77,13 +89,16 @@ pub struct SimpleJsonParser<'a> {
 impl<'a> SimpleJsonParser<'a> {
     pub fn parse(input: &str) -> Result<JsonVal, String> {
         let mut p = SimpleJsonParser {
-            chars: input.chars().collect(),
+            chars: input.trim_start_matches('\u{feff}').chars().collect(),
             pos: 0,
             _marker: std::marker::PhantomData,
         };
         p.skip_whitespace();
         let val = p.parse_value()?;
         p.skip_whitespace();
+        if p.pos < p.chars.len() {
+            return Err(format!("Unexpected trailing character '{}' at pos {}", p.chars[p.pos], p.pos));
+        }
         Ok(val)
     }
 
@@ -233,6 +248,9 @@ impl<'a> SimpleJsonParser<'a> {
 
         let num_str: String = self.chars[start..self.pos].iter().collect();
         let val: f64 = num_str.parse().map_err(|e| format!("Invalid number '{}': {}", num_str, e))?;
+        if !val.is_finite() {
+            return Err(format!("Non-finite number '{}'", num_str));
+        }
         Ok(JsonVal::Number(val))
     }
 

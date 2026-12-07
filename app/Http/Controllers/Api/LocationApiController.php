@@ -50,7 +50,11 @@ class LocationApiController extends Controller
         $buildingId = $request->filled('building_id') ? (int) $request->input('building_id') : 1;
         $floorId = $request->filled('floor_id') ? (int) $request->input('floor_id') : 1;
         $roomId = $request->filled('room_id') ? (int) $request->input('room_id') : 1;
-        $status = trim((string) $request->input('status', 'in_selected_area'));
+        $status = SecurityHelper::validateEnum(
+            trim((string) $request->input('status', 'in_selected_area')),
+            ['in_selected_area', 'moving', 'at_assembly_point', 'cannot_confirm', 'needs_help', 'evacuated_off_campus'],
+            'in_selected_area'
+        );
         $needsHelp = (bool) $request->input('needs_help', false);
         $helpDetails = trim((string) $request->input('help_details', ''));
         $locationNote = SecurityHelper::sanitizeString((string) $request->input('location_note', ''), 255);
@@ -74,6 +78,14 @@ class LocationApiController extends Controller
             }
         } elseif ($buildingId !== 1) {
             return response()->json(['status' => 'error', 'message' => 'Invalid building_id: only Building 1 exists on simulated map'], 400);
+        } else {
+            $resolved = $this->locations->resolveRoomById($roomId);
+            if (!$resolved || (int) $resolved['building_id'] !== 1) {
+                return response()->json(['status' => 'error', 'message' => 'Invalid room_id: room not found in Building 1'], 400);
+            }
+            $buildingId = $resolved['building_id'];
+            $floorId = $resolved['floor_id'];
+            $roomId = $resolved['room_id'];
         }
 
         $fp = md5($incidentId . '|' . $status . '|' . ($roomId ?? 'OUT') . '|' . ($needsHelp ? 1 : 0) . '|' . $helpDetails . '|' . $locationNote);

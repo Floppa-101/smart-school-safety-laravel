@@ -99,7 +99,7 @@ class BuildingController extends Controller
         $targetStatus = trim((string) $request->input('device_status', ''));
         $faultNote = trim((string) $request->input('fault_note', ''));
 
-        if ($roomId <= 0 || !in_array($targetStatus, ['fault', 'online'], true)) {
+        if ($roomId <= 0 || !Room::query()->where('room_id', $roomId)->exists() || !in_array($targetStatus, ['fault', 'online'], true)) {
             return back()->withErrors(['sensor' => 'ข้อมูลห้องหรือสถานะเซนเซอร์ไม่ถูกต้อง']);
         }
 

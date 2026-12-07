@@ -15,6 +15,8 @@ class NotificationDataflowService
         return match (strtolower(trim($type))) {
             'fire' => 'อัคคีภัย / ไฟไหม้',
             'threat' => 'ภัยคุกคามจากบุคคลภายนอก / ผู้บุกรุก',
+            'earthquake' => 'แผ่นดินไหว',
+            'chemical' => 'สารเคมีรั่วไหล',
             'general_emergency' => 'เหตุฉุกเฉินทั่วไป',
             default => 'เหตุฉุกเฉิน',
         };

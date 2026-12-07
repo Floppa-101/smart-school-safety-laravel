@@ -84,7 +84,7 @@
     </div>
 
     <div class="safety-triage-list" id="incident-cards-list">
-        @forelse (array_slice($incidents, 0, 12) as $idx => $inc)
+        @forelse ($incidents as $idx => $inc)
             <div class="safety-triage-card {{ $inc['status'] === 'active' ? 'is-active' : '' }}" data-inc-status="{{ $inc['status'] }}">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <b>#{{ $idx + 1 }} {{ $inc['incident_code'] }}</b>
@@ -92,7 +92,7 @@
                 </div>
                 <div style="font-size: 0.84rem; color: #334155; margin: 0.4rem 0;">
                     <div><b>ประเภท:</b> {{ \App\Services\IncidentDataflowService::getTypeThaiName($inc['incident_type']) }}</div>
-                    <div><b>สถานที่:</b> {{ $inc['building_name'] }} ชั้น {{ $inc['floor_number'] }}</div>
+                    <div><b>สถานที่:</b> {{ $inc['building_name'] }} ชั้น {{ $inc['floor_number'] }} @if (!empty($inc['room_code']))(ห้อง {{ $inc['room_code'] }})@elseif (!empty($inc['specific_location']))({{ $inc['specific_location'] }})@endif</div>
                     <div><b>เวลา:</b> {{ $inc['announced_at'] }}</div>
                     @if (!empty($inc['description']))<div>{{ $inc['description'] }}</div>@endif
                 </div>

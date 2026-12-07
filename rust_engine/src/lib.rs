@@ -95,4 +95,55 @@ mod tests {
         assert_eq!(stats.evacuated_off_campus_count, 1);
         assert!((stats.confirmation_rate - 75.0).abs() < 0.1);
     }
+
+    #[test]
+    fn test_json_parser_edge_cases() {
+        assert!(SimpleJsonParser::parse("").is_err());
+        assert!(SimpleJsonParser::parse("{bad}").is_err());
+        assert!(SimpleJsonParser::parse(r#"{"a":1} trailing"#).is_err());
+        assert!(SimpleJsonParser::parse(r#"{"x":1e999}"#).is_err());
+
+        let neg = SimpleJsonParser::parse(r#"{"id": -5, "floor": -2}"#).unwrap();
+        assert_eq!(neg.get("id").and_then(|v| v.as_u32()), None);
+        assert_eq!(neg.get("floor").and_then(|v| v.as_i32()), Some(-2));
+    }
+
+    #[test]
+    fn test_empty_graph_and_invalid_edges() {
+        let mut g = SpatialGraph::new();
+        let (zones, comp) = RiskAnalyzer::evaluate_zones_with_sensors(&g, &[], &[]);
+        assert!(zones.is_empty());
+        assert!(comp.is_empty());
+        assert!(SafePathfinder::find_evacuation_path(&g, &zones, 999).is_none());
+
+        g.add_node(Node { id: 1, label: "A".into(), floor: -1, is_exit: false, is_assembly: false });
+        g.add_node(Node { id: 2, label: "Exit".into(), floor: 1, is_exit: true, is_assembly: false });
+        g.add_edge(Edge { from: 1, to: 2, distance: -5.0 }, true);
+        let (zones2, _) = RiskAnalyzer::evaluate_zones_with_sensors(&g, &[], &[]);
+        assert!(SafePathfinder::find_evacuation_path(&g, &zones2, 1).is_none());
+    }
+
+    #[test]
+    fn test_high_load_graph_performance() {
+        let mut g = SpatialGraph::new();
+        for i in 1..=500u32 {
+            g.add_node(Node {
+                id: i,
+                label: format!("R{}", i),
+                floor: (i / 50) as i32,
+                is_exit: i == 500,
+                is_assembly: false,
+            });
+            if i > 1 {
+                g.add_edge(Edge { from: i - 1, to: i, distance: 5.0 }, true);
+            }
+        }
+        let hazards = vec![Hazard { node_id: 250, intensity: 2.0, spread_radius: 2, is_fire: true }];
+        let (zones, _) = RiskAnalyzer::evaluate_zones_with_sensors(&g, &hazards, &[251]);
+        assert_eq!(zones.get(&250), Some(&ZoneStatus::Danger));
+        assert_eq!(zones.get(&251), Some(&ZoneStatus::Danger));
+        let path = SafePathfinder::find_evacuation_path(&g, &zones, 1).expect("Path should exist");
+        assert_eq!(path.path.len(), 500);
+        assert!(path.reached_exit);
+    }
 }

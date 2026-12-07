@@ -158,4 +158,3 @@ function setSelectedRoomSensorStatus(targetStatus) {
 }
 </script>
 @endpush
-@endsection

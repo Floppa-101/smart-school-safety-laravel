@@ -60,6 +60,17 @@ class IncidentApiController extends Controller
                 $roomId = $resolved['room_id'];
                 $loc = $resolved['specific_location'];
             }
+        } elseif ($roomId !== null) {
+            $resolved = $this->locations->resolveRoomById($roomId);
+            if (!$resolved || (int) $resolved['building_id'] !== 1) {
+                return response()->json(['status' => 'error', 'message' => 'Invalid room_id: room not found in Building 1'], 400);
+            }
+            $buildingId = $resolved['building_id'];
+            $floorId = $resolved['floor_id'];
+            $roomId = $resolved['room_id'];
+            if ($loc === '') {
+                $loc = $resolved['specific_location'];
+            }
         } elseif ($buildingId !== 1) {
             return response()->json(['status' => 'error', 'message' => 'Invalid building_id: only Building 1 exists on simulated map'], 400);
         }

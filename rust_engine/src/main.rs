@@ -35,8 +35,14 @@ fn main() {
     while i < args.len() {
         if args[i] == "--input" || args[i] == "-i" {
             if i + 1 < args.len() {
-                input_content = fs::read_to_string(&args[i + 1])
-                    .unwrap_or_else(|e| format!("{{\"status\":\"error\",\"message\":\"Failed to read file: {}\"}}", e));
+                match fs::read_to_string(&args[i + 1]) {
+                    Ok(content) => input_content = content,
+                    Err(e) => {
+                        let msg = format!("Failed to read file: {}", e).replace('\\', "\\\\").replace('"', "\\\"");
+                        println!("{{\"status\":\"error\",\"message\":\"{}\"}}", msg);
+                        return;
+                    }
+                }
                 i += 1;
             }
         } else if args[i] == "--json" || args[i] == "-j" {
@@ -67,6 +73,9 @@ fn main() {
 
 fn process_engine_payload(input: &str) -> Result<String, String> {
     let root = SimpleJsonParser::parse(input)?;
+    if root.as_object().is_none() {
+        return Err("Root JSON value must be an object".to_string());
+    }
     let mut graph = SpatialGraph::new();
 
     if let Some(nodes_arr) = root.get("nodes").and_then(|v| v.as_array()) {
@@ -91,7 +100,11 @@ fn process_engine_payload(input: &str) -> Result<String, String> {
         for e_val in edges_arr {
             let from = e_val.get("from").and_then(|v| v.as_u32()).unwrap_or(0);
             let to = e_val.get("to").and_then(|v| v.as_u32()).unwrap_or(0);
-            let distance = e_val.get("distance").and_then(|v| v.as_f64()).unwrap_or(10.0);
+            let distance = e_val
+                .get("distance")
+                .and_then(|v| v.as_f64())
+                .filter(|d| d.is_finite() && *d >= 0.0)
+                .unwrap_or(10.0);
             let bidirectional = e_val.get("bidirectional").and_then(|v| v.as_bool()).unwrap_or(true);
 
             graph.add_edge(Edge { from, to, distance }, bidirectional);
@@ -103,7 +116,12 @@ fn process_engine_payload(input: &str) -> Result<String, String> {
         for h_val in hazards_arr {
             let node_id = h_val.get("node_id").and_then(|v| v.as_u32()).unwrap_or(0);
             let intensity = h_val.get("intensity").and_then(|v| v.as_f64()).unwrap_or(1.0);
-            let spread_radius = h_val.get("spread_radius").and_then(|v| v.as_f64()).unwrap_or(1.0) as usize;
+            let spread_radius = h_val
+                .get("spread_radius")
+                .and_then(|v| v.as_f64())
+                .filter(|r| r.is_finite() && *r >= 0.0)
+                .map(|r| (r as usize).min(graph.nodes.len()))
+                .unwrap_or(1);
             let is_fire = h_val.get("is_fire").and_then(|v| v.as_bool()).unwrap_or(false);
 
             hazards.push(Hazard {

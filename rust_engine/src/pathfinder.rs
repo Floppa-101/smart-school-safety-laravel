@@ -65,6 +65,9 @@ impl SafePathfinder {
             }
 
             for &(neighbor, edge_dist) in graph.get_neighbors(node) {
+                if !edge_dist.is_finite() || edge_dist < 0.0 {
+                    continue;
+                }
                 let zone = zones.get(&neighbor).unwrap_or(&ZoneStatus::Safe);
                 let risk_multiplier = match zone {
                     ZoneStatus::Danger => 1000.0,

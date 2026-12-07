@@ -115,4 +115,61 @@ class IncidentDataflowTest extends TestCase
         $this->assertSame('resolved', $resolved->status);
         $this->assertNotNull($resolved->resolved_at);
     }
+
+    public function test_incident_report_edge_cases_and_triage_visibility(): void
+    {
+        $student = User::where('username', 'student2')->firstOrFail();
+        $staff = User::where('username', 'staff1')->firstOrFail();
+        $admin = User::where('username', 'admin1')->firstOrFail();
+
+        $this->actingAs($student)
+            ->post('/report-incident', [
+                'incident_type' => 'fire',
+                'room_id' => 99999,
+                'description' => 'Invalid room test',
+            ])
+            ->assertSessionHasErrors('room_id');
+
+        $this->actingAs($student)
+            ->postJson('/api/incidents', [
+                'incident_type' => 'fire',
+                'room_id' => 99999,
+                'description' => 'Invalid room API test',
+            ])
+            ->assertStatus(400);
+
+        $this->actingAs($student)
+            ->post('/report-incident', [
+                'incident_type' => 'fire',
+                'location_code' => '1',
+                'description' => "\0   \0",
+            ])
+            ->assertSessionHasErrors('description');
+
+        $this->actingAs($staff)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('href="' . route('incidents.index') . '"', false);
+
+        $service = app(IncidentDataflowService::class);
+        $codes = [];
+        for ($i = 1; $i <= 14; $i++) {
+            $id = $service->createIncident([
+                'incident_type' => 'general_emergency',
+                'severity' => 'alert',
+                'building_id' => 1,
+                'floor_id' => 1,
+                'room_id' => null,
+                'specific_location' => "จุดทดสอบ {$i}",
+                'description' => "Test incident #{$i}",
+            ], (int) $student->user_id);
+            $inc = Incident::findOrFail($id);
+            $inc->update(['status' => 'resolved']);
+            $codes[] = $inc->incident_code;
+        }
+
+        $res = $this->actingAs($admin)->get('/incidents')->assertOk();
+        $res->assertSee($codes[0]);
+        $res->assertSee($codes[13]);
+    }
 }

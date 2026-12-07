@@ -51,12 +51,18 @@ class IncidentController extends Controller
             }
         } elseif ($roomId !== null && $roomId > 0) {
             $resolved = $this->locations->resolveRoomById($roomId);
-            if ($resolved) {
-                $buildingId = $resolved['building_id'];
-                $floorId = $resolved['floor_id'];
-                $roomId = $resolved['room_id'];
-                $specificLoc = $resolved['specific_location'];
+            if (!$resolved || (int) $resolved['building_id'] !== 1) {
+                return back()->withErrors(['room_id' => 'ไม่พบห้องที่เลือกในอาคาร 1 ของแผนที่จำลอง'])->withInput();
             }
+            $buildingId = $resolved['building_id'];
+            $floorId = $resolved['floor_id'];
+            $roomId = $resolved['room_id'];
+            $specificLoc = $resolved['specific_location'];
+        }
+
+        $cleanDesc = SecurityHelper::sanitizeString((string) $request->input('description', ''), 1000);
+        if ($cleanDesc === '') {
+            return back()->withErrors(['description' => 'กรุณาระบุรายละเอียดเหตุการณ์'])->withInput();
         }
 
         $newIncidentId = $this->incidents->createIncident([
@@ -66,7 +72,7 @@ class IncidentController extends Controller
             'floor_id' => $floorId,
             'room_id' => $roomId,
             'specific_location' => $specificLoc,
-            'description' => SecurityHelper::sanitizeString((string) $request->input('description', ''), 1000),
+            'description' => $cleanDesc,
         ], (int) $request->user()->user_id);
 
         $inc = $this->incidents->getIncidentById($newIncidentId);
@@ -142,6 +148,11 @@ class IncidentController extends Controller
             $specificLoc = $resolved['specific_location'];
         }
 
+        $cleanDesc = SecurityHelper::sanitizeString((string) $request->input('description', ''), 1000);
+        if ($cleanDesc === '') {
+            return back()->withErrors(['description' => 'กรุณาระบุรายละเอียดเหตุการณ์'])->withInput();
+        }
+
         $type = (string) $request->input('incident_type', 'fire');
         $newId = $this->incidents->createIncident([
             'incident_type' => $type,
@@ -150,7 +161,7 @@ class IncidentController extends Controller
             'floor_id' => $floorId,
             'room_id' => $roomId,
             'specific_location' => $specificLoc,
-            'description' => SecurityHelper::sanitizeString((string) $request->input('description', ''), 1000),
+            'description' => $cleanDesc,
         ], (int) $request->user()->user_id);
 
         return back()->with('flash_success', "ประกาศเหตุฉุกเฉินใหม่ ({$type}) รหัส ID: {$newId} สำเร็จ");
