@@ -32,10 +32,8 @@
                 @php
                     $isUnread = ($n['status'] ?? '') !== 'read';
                     $channelLabel = match (strtolower((string) ($n['channel'] ?? 'web'))) {
-                        'push' => 'IoT / Push Alert',
-                        'line' => 'LINE Notify',
                         'maintenance' => 'Maintenance / Sensor',
-                        default => 'Web / Sensor Broadcast',
+                        default => 'Web App',
                     };
                 @endphp
                 <article class="safety-notif-card {{ $isUnread ? 'unread' : '' }}">

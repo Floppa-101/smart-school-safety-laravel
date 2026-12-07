@@ -63,8 +63,18 @@ class IncidentDataflowTest extends TestCase
         $this->assertSame('active', $incident->status);
         $this->assertSame(1, (int) $incident->report_count);
         $this->assertGreaterThan(0, IncidentLocation::where('incident_id', $incident->incident_id)->count());
-        $this->assertGreaterThan(0, Notification::where('incident_id', $incident->incident_id)->count());
-        $this->actingAs($student)->get('/notifications')->assertOk()->assertSee('1 ข้อความ');
+        $activeUserCount = User::where('status', 'active')->count();
+        $incidentNotifs = Notification::where('incident_id', $incident->incident_id)->get();
+        $this->assertCount($activeUserCount, $incidentNotifs);
+        $this->assertSame(1, $incidentNotifs->where('user_id', $student->user_id)->count());
+        $this->assertSame(['web'], $incidentNotifs->pluck('channel')->unique()->values()->all());
+        $this->assertSame(0, Notification::where('incident_id', $incident->incident_id)->whereIn('channel', ['line', 'push'])->count());
+        $this->actingAs($student)
+            ->get('/notifications')
+            ->assertOk()
+            ->assertSee('1 ข้อความ')
+            ->assertSee('Web App')
+            ->assertDontSee('LINE');
 
         // 2. Dashboard and Reports show active incident
         $this->actingAs($student)

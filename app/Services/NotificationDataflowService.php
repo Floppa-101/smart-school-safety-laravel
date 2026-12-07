@@ -24,7 +24,7 @@ class NotificationDataflowService
 
     public function broadcastIncident(int $incidentId, string $type, string $description): void
     {
-        $users = User::query()->where('status', 'active')->get(['user_id', 'line_id']);
+        $users = User::query()->where('status', 'active')->get(['user_id']);
         $title = 'แจ้งเตือนเหตุฉุกเฉิน: ' . $this->typeThaiName($type);
         $message = 'มีประกาศเหตุการณ์ฉุกเฉิน กรุณาเข้าสู่ระบบเพื่อยืนยันตำแหน่งและปฏิบัติตามแนวทางความปลอดภัย: ' . $description;
         $now = now()->format('Y-m-d H:i:s');
@@ -40,26 +40,6 @@ class NotificationDataflowService
                 'status' => 'sent',
                 'sent_at' => $now,
             ];
-            $rows[] = [
-                'incident_id' => $incidentId,
-                'user_id' => (int) $u->user_id,
-                'title' => $title,
-                'message' => $message,
-                'channel' => 'push',
-                'status' => 'sent',
-                'sent_at' => $now,
-            ];
-            if (!empty($u->line_id)) {
-                $rows[] = [
-                    'incident_id' => $incidentId,
-                    'user_id' => (int) $u->user_id,
-                    'title' => $title,
-                    'message' => "[LINE ALERT] {$title} - {$message}",
-                    'channel' => 'line',
-                    'status' => 'sent',
-                    'sent_at' => $now,
-                ];
-            }
         }
 
         if ($rows !== []) {
@@ -74,7 +54,7 @@ class NotificationDataflowService
         $responders = User::query()
             ->whereIn('role_id', [1, 2, 3])
             ->where('status', 'active')
-            ->get(['user_id', 'line_id']);
+            ->get(['user_id']);
 
         $title = "แจ้งเตือนขอความช่วยเหลือด่วน (SOS): {$userName}";
         $detail = $helpDetails !== '' ? $helpDetails : 'ต้องการความช่วยเหลือฉุกเฉิน (SOS)';
@@ -92,26 +72,6 @@ class NotificationDataflowService
                 'status' => 'sent',
                 'sent_at' => $now,
             ];
-            $rows[] = [
-                'incident_id' => $incidentId,
-                'user_id' => (int) $r->user_id,
-                'title' => $title,
-                'message' => $message,
-                'channel' => 'push',
-                'status' => 'sent',
-                'sent_at' => $now,
-            ];
-            if (!empty($r->line_id)) {
-                $rows[] = [
-                    'incident_id' => $incidentId,
-                    'user_id' => (int) $r->user_id,
-                    'title' => $title,
-                    'message' => "[LINE SOS] {$title} - {$message}",
-                    'channel' => 'line',
-                    'status' => 'sent',
-                    'sent_at' => $now,
-                ];
-            }
         }
 
         if ($rows !== []) {
@@ -143,7 +103,7 @@ class NotificationDataflowService
             $message = "เหตุการณ์รหัส {$code} ({$typeName}) อยู่ภายใต้การควบคุมของเจ้าหน้าที่แล้ว กรุณาติดตามประกาศต่อไป";
         }
 
-        $users = User::query()->where('status', 'active')->get(['user_id', 'line_id']);
+        $users = User::query()->where('status', 'active')->get(['user_id']);
         $now = now()->format('Y-m-d H:i:s');
         $rows = [];
 
@@ -157,26 +117,6 @@ class NotificationDataflowService
                 'status' => 'sent',
                 'sent_at' => $now,
             ];
-            $rows[] = [
-                'incident_id' => $incidentId,
-                'user_id' => (int) $u->user_id,
-                'title' => $title,
-                'message' => $message,
-                'channel' => 'push',
-                'status' => 'sent',
-                'sent_at' => $now,
-            ];
-            if (!empty($u->line_id)) {
-                $rows[] = [
-                    'incident_id' => $incidentId,
-                    'user_id' => (int) $u->user_id,
-                    'title' => $title,
-                    'message' => "[LINE UPDATE] {$title} - {$message}",
-                    'channel' => 'line',
-                    'status' => 'sent',
-                    'sent_at' => $now,
-                ];
-            }
         }
 
         if ($rows !== []) {
