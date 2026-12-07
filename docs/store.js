@@ -1185,6 +1185,9 @@
         const db = loadDb();
         const target = db.users.find((u) => Number(u.user_id) === Number(targetUserId));
         if (!target) return { ok: false, error: 'ไม่พบบัญชีผู้ใช้งาน' };
+        if (Number(target.role_id) === 1 && !current.hasRole('super_admin')) {
+            return { ok: false, error: 'คุณไม่มีสิทธิ์เปลี่ยนสถานะบัญชีระดับ Super Admin' };
+        }
 
         target.status = newStatus === 'active' ? 'active' : 'suspended';
         appendLog(db, 'USER_STATUS_CHANGE', `เปลี่ยนสถานะผู้ใช้ ID ${targetUserId} เป็น ${target.status}`, Number(current.user_id));

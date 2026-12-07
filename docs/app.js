@@ -916,7 +916,7 @@
             </section>`
             : '';
 
-        const filtered = incidents.slice(0, 12).filter((i) => state.incidentFilter === 'all' || i.status === state.incidentFilter);
+        const filtered = incidents.filter((i) => state.incidentFilter === 'all' || i.status === state.incidentFilter);
         const cardsHtml =
             filtered.length > 0
                 ? filtered
@@ -928,7 +928,7 @@
                         </div>
                         <div style="font-size:0.84rem;color:#334155;margin:0.4rem 0;">
                             <div><b>ประเภท:</b> ${escapeHtml(store.TYPE_THAI_NAMES[inc.incident_type] || inc.incident_type)}</div>
-                            <div><b>สถานที่:</b> ${escapeHtml(inc.building_name)} ชั้น ${escapeHtml(inc.floor_number)}</div>
+                            <div><b>สถานที่:</b> ${escapeHtml(inc.building_name)} ชั้น ${escapeHtml(inc.floor_number)}${inc.room_code ? ` (ห้อง ${escapeHtml(inc.room_code)})` : inc.specific_location ? ` (${escapeHtml(inc.specific_location)})` : ''}</div>
                             <div><b>เวลา:</b> ${escapeHtml(inc.announced_at)}</div>
                             ${inc.description ? `<div>${escapeHtml(inc.description)}</div>` : ''}
                         </div>
@@ -1117,7 +1117,7 @@
         else if (pagePath === 'users') pageContent = renderUsers(user);
         else pageContent = renderDashboard(user);
 
-        const isAdminOrStaff = user.hasRole(['admin', 'super_admin', 'staff']);
+        const canResolveEmergency = user.hasRole(['admin', 'super_admin']);
 
         root.innerHTML = `<a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
         <div class="main-container">
@@ -1204,7 +1204,7 @@
             <a href="#/map" class="safety-dock-item ${pagePath === 'map' ? 'active' : ''}"><i class="pi pi-map"></i><span>แผนผัง</span></a>
             <a href="#/confirm-location" class="safety-dock-item danger ${pagePath === 'confirm-location' || pagePath === 'status' ? 'active' : ''}"><i class="pi pi-map-marker"></i><span>เช็คอิน/SOS</span></a>
             <a href="#/notifications" class="safety-dock-item ${pagePath === 'notifications' ? 'active' : ''}"><i class="pi pi-bell"></i><span>แจ้งเตือน</span></a>
-            ${isAdminOrStaff ? `<a href="#/incidents" class="safety-dock-item ${pagePath === 'incidents' ? 'active' : ''}"><i class="pi pi-shield"></i><span>จัดการเหตุ</span></a>` : ''}
+            ${canResolveEmergency ? `<a href="#/incidents" class="safety-dock-item ${pagePath === 'incidents' ? 'active' : ''}"><i class="pi pi-shield"></i><span>จัดการเหตุ</span></a>` : ''}
         </nav>
 
         <div id="modal-user-settings" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:1000;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(2px);">
