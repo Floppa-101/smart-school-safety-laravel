@@ -23,9 +23,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!form || e.defaultPrevented) return;
         const submitter = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
         if (submitter && !submitter.hasAttribute('data-no-loading')) {
+            if (form.dataset.submitting === 'true' || submitter.disabled) {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
             submitter.classList.add('btn-loading');
             submitter.setAttribute('aria-busy', 'true');
-            if (!submitter.disabled && submitter.tagName === 'BUTTON') {
+            if (submitter.tagName === 'BUTTON') {
                 const spinner = document.createElement('i');
                 spinner.className = 'pi pi-spin pi-spinner';
                 spinner.setAttribute('aria-hidden', 'true');

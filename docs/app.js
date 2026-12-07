@@ -1351,6 +1351,10 @@
             });
             modalReportForm.addEventListener('submit', (e) => {
                 e.preventDefault();
+                if (modalReportForm.dataset.submitting === 'true') return;
+                const submitBtn = modalReportForm.querySelector('button[type="submit"]');
+                modalReportForm.dataset.submitting = 'true';
+                if (submitBtn) submitBtn.disabled = true;
                 const res = store.createIncident({
                     location_code: codeInput.value,
                     incident_type: document.getElementById('modal_incident_type').value,
@@ -1358,6 +1362,8 @@
                     description: document.getElementById('modal_description').value,
                 });
                 if (!res.ok) {
+                    modalReportForm.dataset.submitting = 'false';
+                    if (submitBtn) submitBtn.disabled = false;
                     const errEl = document.getElementById('modal_location_code_error');
                     if (errEl) {
                         errEl.textContent = res.error;
@@ -1492,6 +1498,10 @@
             if (pageReportForm) {
                 pageReportForm.addEventListener('submit', (e) => {
                     e.preventDefault();
+                    if (pageReportForm.dataset.submitting === 'true') return;
+                    const submitBtn = pageReportForm.querySelector('button[type="submit"]');
+                    pageReportForm.dataset.submitting = 'true';
+                    if (submitBtn) submitBtn.disabled = true;
                     const res = store.createIncident({
                         location_code: document.getElementById('report_location_code').value,
                         incident_type: document.getElementById('page_incident_type').value,
@@ -1499,6 +1509,8 @@
                         description: document.getElementById('page_description').value,
                     });
                     if (!res.ok) {
+                        pageReportForm.dataset.submitting = 'false';
+                        if (submitBtn) submitBtn.disabled = false;
                         setFlash(null, res.error);
                         render();
                         return;
@@ -1543,12 +1555,20 @@
             if (admForm) {
                 admForm.addEventListener('submit', (e) => {
                     e.preventDefault();
+                    if (admForm.dataset.submitting === 'true') return;
+                    const submitBtn = admForm.querySelector('button[type="submit"]');
+                    admForm.dataset.submitting = 'true';
+                    if (submitBtn) submitBtn.disabled = true;
                     const res = store.createIncident({
                         incident_type: document.getElementById('adm_incident_type').value,
                         severity: document.getElementById('adm_severity').value,
                         location_code: document.getElementById('adm_location_code').value,
                         description: document.getElementById('adm_description').value,
                     });
+                    if (!res.ok) {
+                        admForm.dataset.submitting = 'false';
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
                     setFlash(res.ok ? res.message : null, res.ok ? null : res.error);
                     render();
                 });

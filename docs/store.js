@@ -414,30 +414,6 @@
                     sent_at: sentAt,
                     read_at: null,
                 });
-                db.notifications.push({
-                    notification_id: db.nextIds.notifications++,
-                    incident_id: incidentId,
-                    user_id: Number(u.user_id),
-                    title,
-                    message,
-                    channel: 'push',
-                    status: 'sent',
-                    sent_at: sentAt,
-                    read_at: null,
-                });
-                if (u.line_id) {
-                    db.notifications.push({
-                        notification_id: db.nextIds.notifications++,
-                        incident_id: incidentId,
-                        user_id: Number(u.user_id),
-                        title,
-                        message: `[LINE ALERT] ${title} - ${message}`,
-                        channel: 'line',
-                        status: 'sent',
-                        sent_at: sentAt,
-                        read_at: null,
-                    });
-                }
             });
     }
 
@@ -625,17 +601,6 @@
                     title,
                     message,
                     channel: 'web',
-                    status: 'sent',
-                    sent_at: sentAt,
-                    read_at: null,
-                });
-                db.notifications.push({
-                    notification_id: db.nextIds.notifications++,
-                    incident_id: incidentId,
-                    user_id: Number(resp.user_id),
-                    title,
-                    message,
-                    channel: 'push',
                     status: 'sent',
                     sent_at: sentAt,
                     read_at: null,
@@ -877,7 +842,7 @@
     function getUserNotifications(userId) {
         const db = loadDb();
         return db.notifications
-            .filter((n) => Number(n.user_id) === Number(userId))
+            .filter((n) => Number(n.user_id) === Number(userId) && ['web', 'maintenance'].includes(n.channel || 'web'))
             .slice()
             .sort((a, b) => Number(b.notification_id) - Number(a.notification_id));
     }
